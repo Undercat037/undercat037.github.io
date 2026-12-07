@@ -66,6 +66,8 @@
         <a class="nav-link" href="#usage"><span class="dot"></span> <span data-i18n="nav_usage">Usage</span></a>
         <a class="nav-link" href="#examples"><span class="dot"></span> Examples</a>
         <a class="nav-link" href="#exclude"><span class="dot"></span> --exclude / --keep-going</a>
+        <a class="nav-link" href="#conflicts"><span class="dot"></span> Conflicts / replaces</a>
+        <a class="nav-link" href="#removing"><span class="dot"></span> Removing</a>
         <a class="nav-link" href="#tree"><span class="dot"></span> --tree / --deep</a>
         <a class="nav-link" href="#progress"><span class="dot"></span> Progress / cache</a>
         <a class="nav-link" href="#batch"><span class="dot"></span> --undo / --batchinstall</a>
@@ -75,6 +77,7 @@
       </div>
       <div class="nav-section">
         <div class="nav-section-title" data-i18n="nav_build">Build &amp; sources</div>
+        <a class="nav-link" href="#fetchonly"><span class="dot"></span> -B / -f / -O</a>
         <a class="nav-link" href="#usepkg"><span class="dot"></span> --usepkg</a>
         <a class="nav-link" href="#pkgbuild-view"><span class="dot"></span> PKGBUILD review</a>
         <a class="nav-link" href="#aeforce"><span class="dot"></span> AE Force</a>
@@ -88,6 +91,7 @@
       </div>
       <div class="nav-section">
         <div class="nav-section-title" data-i18n="nav_security">Security</div>
+        <a class="nav-link" href="#privileges"><span class="dot"></span> Privileges</a>
         <a class="nav-link red" href="#scanner"><span class="dot"></span> <span data-i18n="nav_scanner">PKGBUILD scanner</span></a>
         <a class="nav-link blue" href="#sandbox"><span class="dot"></span> <span data-i18n="nav_sandbox">bwrap sandbox</span></a>
       </div>
@@ -202,7 +206,7 @@ sudo install -Dm644 misc/eselect.fish /usr/share/fish/vendor_completions.d/esele
           <div class="lang-block" data-lang-block="en">
             <p><code>/etc/portage/make.conf</code> is aura-emerge's own config (not <code>makepkg.conf</code>). Only the system path is read — there is no per-user make.conf.</p>
             <p>A real config from a working machine:</p>
-            <pre><code>EMERGE_DEFAULT_OPTS="--jobsr=8 --tree --deep"
+            <pre><code>EMERGE_DEFAULT_OPTS="--jobs=8 --tree --deep"
 COLORS="ok=#FFB3AE warn=#E7BDB9 error=#FDB1AC info=#E7BDB9 special=#cba6f7"
 CFLAGS="-march=znver3 -O2 -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fcf-protection -fstack-protector-strong -falign-functions=32 -falign-loops=32 -ftree-vectorize -funroll-loops"
 CXXFLAGS="$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS"
@@ -229,7 +233,7 @@ FEATURES="localrepo"</code></pre>
               <li><strong>Source cache:</strong> sources are cached under <code>~/.cache/aura-emerge/sources</code>; VCS sources (<code>-git</code>/<code>-hg</code>/<code>-svn</code>) are fetched incrementally on rebuild instead of re-cloned. Set <code>SRCDEST</code> in <code>makepkg.conf</code> to change the location.</li>
               <li><strong><code>EMERGE_DEFAULT_OPTS</code></strong> is spliced into every run and accepts only an allowlist of modifier flags — not actions such as <code>--unmerge</code>.</li>
               <li><strong><code>COLORS</code></strong> sets status-line palette: <code>role=colour</code> for <code>ok</code>, <code>warn</code>, <code>error</code>, <code>info</code>, <code>special</code> (<code>#RRGGBB</code> or named colours).</li>
-              <li><strong><code>FEATURES</code></strong> is AE-only: it switches aura-emerge's own functions and never maps onto makepkg (ccache/check/strip go into <code>BUILDENV</code>/<code>OPTIONS</code>). The only token is <code>localrepo</code> (see <a href="#localrepo">Local repos</a>); <code>-name</code> turns a token off, unknown tokens are shown by <code>--info</code> but do nothing.</li>
+              <li><strong><code>FEATURES</code></strong> is AE-only: it switches aura-emerge's own functions and never maps onto makepkg (ccache/check/strip go into <code>BUILDENV</code>/<code>OPTIONS</code>). Tokens: <code>localrepo</code> (see <a href="#localrepo">Local repos</a>), <code>repos</code> (Portage-style <a href="#reposconf">repos.conf</a>) and <code>sync-explicit</code> (after every successful merge, explicit packages that are not in world, a world <code>@set</code> or <code>package.profile</code> are marked as dependencies without asking; refuses when world and <code>package.profile</code> are empty). <code>-name</code> turns a token off, the last mention wins; unknown tokens are shown by <code>--info</code> but do nothing.</li>
               <li><strong>Conflicts:</strong> contradicting pairs (<code>--aur</code>/<code>--abs</code>, <code>--no-sandbox</code>/<code>--unshare-net-build</code>, …) are rejected, or the config side is dropped when the command line is more specific.</li>
               <li><code>--ignore-default-opts</code> skips the defaults for one run; <code>emerge --info</code> shows the loaded files and the expanded values.</li>
             </ul>
@@ -237,7 +241,7 @@ FEATURES="localrepo"</code></pre>
           <div class="lang-block" data-lang-block="ua" hidden>
             <p><code>/etc/portage/make.conf</code> — власний конфіг aura-emerge (а не <code>makepkg.conf</code>). Читається лише системний шлях — користувацького make.conf немає.</p>
             <p>Справжній конфіг з робочої машини:</p>
-            <pre><code>EMERGE_DEFAULT_OPTS="--jobsr=8 --tree --deep"
+            <pre><code>EMERGE_DEFAULT_OPTS="--jobs=8 --tree --deep"
 COLORS="ok=#FFB3AE warn=#E7BDB9 error=#FDB1AC info=#E7BDB9 special=#cba6f7"
 CFLAGS="-march=znver3 -O2 -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fcf-protection -fstack-protector-strong -falign-functions=32 -falign-loops=32 -ftree-vectorize -funroll-loops"
 CXXFLAGS="$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS"
@@ -264,7 +268,7 @@ FEATURES="localrepo"</code></pre>
               <li><strong>Кеш джерел:</strong> джерела кешуються в <code>~/.cache/aura-emerge/sources</code>; VCS-джерела (<code>-git</code>/<code>-hg</code>/<code>-svn</code>) під час перезбирання підтягуються інкрементально, а не клонуються заново. Змінити розташування можна через <code>SRCDEST</code> у <code>makepkg.conf</code>.</li>
               <li><strong><code>EMERGE_DEFAULT_OPTS</code></strong> підставляється в кожен запуск і приймає лише дозволений список модифікаторів — не дії на кшталт <code>--unmerge</code>.</li>
               <li><strong><code>COLORS</code></strong> задає палітру рядків статусу: <code>role=colour</code> для <code>ok</code>, <code>warn</code>, <code>error</code>, <code>info</code>, <code>special</code> (<code>#RRGGBB</code> або іменовані кольори).</li>
-              <li><strong><code>FEATURES</code></strong> — лише для AE: перемикає власні функції aura-emerge і не перекладається в makepkg (ccache/check/strip — у <code>BUILDENV</code>/<code>OPTIONS</code>). Єдиний токен — <code>localrepo</code> (див. <a href="#localrepo">Локальні репо</a>); <code>-name</code> вимикає токен, невідомі токени показує <code>--info</code>, але вони нічого не роблять.</li>
+              <li><strong><code>FEATURES</code></strong> — лише для AE: перемикає власні функції aura-emerge і не перекладається в makepkg (ccache/check/strip — у <code>BUILDENV</code>/<code>OPTIONS</code>). Токени: <code>localrepo</code> (див. <a href="#localrepo">Локальні репо</a>), <code>repos</code> (<a href="#reposconf">repos.conf</a> у стилі Portage) і <code>sync-explicit</code> (після кожного успішного merge явно встановлені пакунки, яких немає у world, <code>@set</code> world чи <code>package.profile</code>, позначаються залежностями без запитань; відмовляє, якщо world і <code>package.profile</code> порожні). <code>-name</code> вимикає токен, перемагає остання згадка; невідомі токени показує <code>--info</code>, але вони нічого не роблять.</li>
               <li><strong>Конфлікти:</strong> суперечливі пари (<code>--aur</code>/<code>--abs</code>, <code>--no-sandbox</code>/<code>--unshare-net-build</code>, …) відхиляються, а якщо командний рядок конкретніший — частина з конфігу відкидається.</li>
               <li><code>--ignore-default-opts</code> пропускає типові значення для одного запуску; <code>emerge --info</code> показує прочитані файли та розкриті значення.</li>
             </ul>
@@ -272,7 +276,7 @@ FEATURES="localrepo"</code></pre>
 <div class="lang-block" data-lang-block="ru" hidden>
             <p><code>/etc/portage/make.conf</code> — собственный конфиг aura-emerge (не <code>makepkg.conf</code>). Читается только системный путь — пользовательского make.conf нет.</p>
             <p>Реальный конфиг с рабочей машины:</p>
-            <pre><code>EMERGE_DEFAULT_OPTS="--jobsr=8 --tree --deep"
+            <pre><code>EMERGE_DEFAULT_OPTS="--jobs=8 --tree --deep"
 COLORS="ok=#FFB3AE warn=#E7BDB9 error=#FDB1AC info=#E7BDB9 special=#cba6f7"
 CFLAGS="-march=znver3 -O2 -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fcf-protection -fstack-protector-strong -falign-functions=32 -falign-loops=32 -ftree-vectorize -funroll-loops"
 CXXFLAGS="$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS"
@@ -299,7 +303,7 @@ FEATURES="localrepo"</code></pre>
               <li><strong>Кэш исходников:</strong> исходники кэшируются в <code>~/.cache/aura-emerge/sources</code>; VCS-источники (<code>-git</code>/<code>-hg</code>/<code>-svn</code>) подтягиваются инкрементально при пересборке, а не клонируются заново. Расположение меняется через <code>SRCDEST</code> в <code>makepkg.conf</code>.</li>
               <li><strong><code>EMERGE_DEFAULT_OPTS</code></strong> подставляется в каждый запуск и принимает только разрешённый список модификаторов — не действия вроде <code>--unmerge</code>.</li>
               <li><strong><code>COLORS</code></strong> задаёт палитру строк статуса: <code>role=colour</code> для <code>ok</code>, <code>warn</code>, <code>error</code>, <code>info</code>, <code>special</code> (<code>#RRGGBB</code> или именованные цвета).</li>
-              <li><strong><code>FEATURES</code></strong> — только для AE: переключает собственные функции aura-emerge и не переводится в makepkg (ccache/check/strip — в <code>BUILDENV</code>/<code>OPTIONS</code>). Единственный токен — <code>localrepo</code> (см. <a href="#localrepo">Локальные репо</a>); <code>-name</code> выключает токен, неизвестные токены показывает <code>--info</code>, но они ничего не делают.</li>
+              <li><strong><code>FEATURES</code></strong> — только для AE: переключает собственные функции aura-emerge и не переводится в makepkg (ccache/check/strip — в <code>BUILDENV</code>/<code>OPTIONS</code>). Токены: <code>localrepo</code> (см. <a href="#localrepo">Локальные репо</a>), <code>repos</code> (<a href="#reposconf">repos.conf</a> в стиле Portage) и <code>sync-explicit</code> (после каждого успешного merge явно установленные пакеты, которых нет в world, <code>@set</code> world или <code>package.profile</code>, помечаются зависимостями без вопросов; отказывает, если world и <code>package.profile</code> пусты). <code>-name</code> выключает токен, побеждает последнее упоминание; неизвестные токены показывает <code>--info</code>, но они ничего не делают.</li>
               <li><strong>Конфликты:</strong> противоречащие пары (<code>--aur</code>/<code>--abs</code>, <code>--no-sandbox</code>/<code>--unshare-net-build</code>, …) отклоняются, либо сторона конфига сбрасывается, когда командная строка конкретнее.</li>
               <li><code>--ignore-default-opts</code> пропускает дефолты на один запуск; <code>emerge --info</code> показывает загруженные файлы и раскрытые значения.</li>
             </ul>
@@ -340,7 +344,7 @@ sync-type = sync</code></pre>
         <section id="profiles">
           <h2>Profiles / @system / eselect</h2>
           <div class="lang-block" data-lang-block="en">
-            <p><code>/etc/portage/make.profile</code> is a symlink to a profile directory in Portage layout; profile trees live under <code>/var/db/repos/portage/profiles</code>. A profile may define <code>parent</code> (chains are expanded depth-first), <code>packages</code> (a <code>*name</code> line puts the package into the <code>@system</code> bootstrap set), <code>package.mask</code> and <code>make.defaults</code>. <code>emerge @system</code> installs that set.</p>
+            <p><code>/etc/portage/make.profile</code> is a symlink to a profile directory in Portage layout; profile trees live under <code>/var/db/repos/portage/profiles</code>. A profile may define <code>parent</code> (chains are expanded all the way down; a parent of the form <code>repo:path</code> is looked up in <code>/var/db/repos/&lt;repo&gt;/profiles/</code>), <code>package.profile</code> (a <code>*</code> line means the starter <code>@system</code> set; the old name <code>packages</code> is still read), <code>package.mask</code> (<code>-atom</code> or <code>!atom</code> lifts a mask inherited from a parent), <code>package.protect</code> and <code>make.defaults</code>. <code>emerge @system</code> installs that set; every <code>package.profile</code> entry is protected from depclean just like world.</p>
             <pre class="blue"><code>emerge --list-profiles                    # numbered list, current one marked *
 sudo emerge --set-profile 12              # by index, or by path
 # or the separate ae-eselect package (see the ae-eselect page):
@@ -348,7 +352,7 @@ sudo eselect profile set 3</code></pre>
             <p>Profiles are best managed with <a href="../ae-eselect/">ae-eselect</a>, the standalone eselect package for AE (<code>eselect profile list | show | set</code>, plus repository, world, cache and java modules). Until it is installed, the built-in shim covers the same profile module: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. <code>emerge --info</code> prints <code>profile: none …</code> while no profile is set.</p>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
-            <p><code>/etc/portage/make.profile</code> — символічне посилання на каталог профілю в розкладці Portage; дерева профілів лежать у <code>/var/db/repos/portage/profiles</code>. Профіль може задавати <code>parent</code> (ланцюги розкриваються вглиб), <code>packages</code> (рядок <code>*name</code> додає пакунок до початкового набору <code>@system</code>), <code>package.mask</code> і <code>make.defaults</code>. <code>emerge @system</code> встановлює цей набір.</p>
+            <p><code>/etc/portage/make.profile</code> — символічне посилання на каталог профілю в розкладці Portage; дерева профілів лежать у <code>/var/db/repos/portage/profiles</code>. Профіль може задавати <code>parent</code> (ланцюги розкриваються до самого низу; <code>parent</code> виду <code>repo:path</code> шукається в <code>/var/db/repos/&lt;repo&gt;/profiles/</code>), <code>package.profile</code> (рядок <code>*</code> означає початковий набір <code>@system</code>; стара назва <code>packages</code> ще читається), <code>package.mask</code> (<code>-atom</code> або <code>!atom</code> знімає маску, успадковану від батька), <code>package.protect</code> і <code>make.defaults</code>. <code>emerge @system</code> встановлює цей набір; кожен запис <code>package.profile</code> захищений від depclean так само, як world.</p>
             <pre class="blue"><code>emerge --list-profiles                    # нумерований список, поточний позначено *
 sudo emerge --set-profile 12              # за індексом або шляхом
 # або окремий пакунок ae-eselect (див. сторінку ae-eselect):
@@ -356,7 +360,7 @@ sudo eselect profile set 3</code></pre>
             <p>Профілі зручніше керувати через <a href="../ae-eselect/">ae-eselect</a> — окремий пакунок eselect для AE (<code>eselect profile list | show | set</code> плюс модулі repository, world, cache і java). Поки його не встановлено, вбудований shim реалізує той самий модуль profile: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. Поки профіль не задано, <code>emerge --info</code> друкує <code>profile: none …</code>.</p>
           </div>
           <div class="lang-block" data-lang-block="ru" hidden>
-            <p><code>/etc/portage/make.profile</code> — симлинк на каталог профиля в раскладке Portage; деревья профилей лежат в <code>/var/db/repos/portage/profiles</code>. Профиль может задавать <code>parent</code> (цепочки раскрываются вглубь), <code>packages</code> (строка <code>*name</code> добавляет пакет в начальный набор <code>@system</code>), <code>package.mask</code> и <code>make.defaults</code>. <code>emerge @system</code> устанавливает этот набор.</p>
+            <p><code>/etc/portage/make.profile</code> — симлинк на каталог профиля в раскладке Portage; деревья профилей лежат в <code>/var/db/repos/portage/profiles</code>. Профиль может задавать <code>parent</code> (цепочки раскрываются до самого низа; <code>parent</code> вида <code>repo:path</code> ищется в <code>/var/db/repos/&lt;repo&gt;/profiles/</code>), <code>package.profile</code> (строка <code>*</code> означает начальный набор <code>@system</code>; старое имя <code>packages</code> ещё читается), <code>package.mask</code> (<code>-atom</code> или <code>!atom</code> снимает маску, унаследованную от родителя), <code>package.protect</code> и <code>make.defaults</code>. <code>emerge @system</code> устанавливает этот набор; каждая запись <code>package.profile</code> защищена от depclean так же, как world.</p>
             <pre class="blue"><code>emerge --list-profiles                    # нумерованный список, текущий помечен *
 sudo emerge --set-profile 12              # по индексу или пути
 # или отдельный пакет ae-eselect (см. страницу ae-eselect):
@@ -378,8 +382,9 @@ sudo eselect profile set 3</code></pre>
 aur/ayugram-desktop-bin
 abs/nano-custom
 extra/firefox
+local/my-pkg
 Err/local-thing</code></pre>
-            <p>Prefixes: the name of any sync repository (third-party ones included), <code>aur/</code>, <code>abs/</code>, or <code>Err/</code> (source unknown).</p>
+            <p>Prefixes: the name of any sync repository (third-party ones included), <code>aur/</code>, <code>abs/</code>, <code>local/</code> (<code>--usepkgbuild</code>, <code>--usepkg</code>), or <code>Err/</code> (source unknown).</p>
             <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">rg keyring /etc/portage/world</span>
 cachyos/archlinux-keyring
 cachyos/cachyos-keyring
@@ -387,7 +392,7 @@ chaotic-aur/chaotic-keyring</code></pre>
             <h3>Two meanings of <code>@world</code></h3>
             <ul>
               <li><strong><code>emerge @world</code></strong> (no <code>-u</code>) — <em>provision</em>: install whatever world lists that is not on the system yet.</li>
-              <li><strong><code>emerge -u @world</code></strong> (or <code>emerge -u</code>) — <em>upgrade</em>: upgrade everything already installed. It does not read world.</li>
+              <li><strong><code>emerge -u @world</code></strong> — <em>upgrade</em>: upgrades everything already installed (repos + AUR). It does not read world; a bare <code>emerge -u</code> prints the usage, as in Portage.</li>
               <li><strong><code>emerge --sync</code></strong> — database refresh only.</li>
             </ul>
             <h3>Custom sets</h3>
@@ -457,8 +462,9 @@ Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 aur/ayugram-desktop-bin
 abs/nano-custom
 extra/firefox
+local/my-pkg
 Err/local-thing</code></pre>
-            <p>Префікси: назва будь-якого синхронізованого репозиторію (зокрема сторонніх), <code>aur/</code>, <code>abs/</code> або <code>Err/</code> (джерело невідоме).</p>
+            <p>Префікси: назва будь-якого синхронізованого репозиторію (зокрема сторонніх), <code>aur/</code>, <code>abs/</code>, <code>local/</code> (<code>--usepkgbuild</code>, <code>--usepkg</code>) або <code>Err/</code> (джерело невідоме).</p>
             <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">rg keyring /etc/portage/world</span>
 cachyos/archlinux-keyring
 cachyos/cachyos-keyring
@@ -466,7 +472,7 @@ chaotic-aur/chaotic-keyring</code></pre>
             <h3>Два значення <code>@world</code></h3>
             <ul>
               <li><strong><code>emerge @world</code></strong> (без <code>-u</code>) — <em>розгортання</em> (provision): установити все, що є у world, але ще відсутнє в системі.</li>
-              <li><strong><code>emerge -u @world</code></strong> (або <code>emerge -u</code>) — <em>оновлення</em>: оновити все вже встановлене. Файл world при цьому не читається.</li>
+              <li><strong><code>emerge -u @world</code></strong> — <em>оновлення</em>: оновлює все вже встановлене (репо + AUR). Файл world при цьому не читається; голий <code>emerge -u</code> друкує довідку, як у Portage.</li>
               <li><strong><code>emerge --sync</code></strong> — лише освіження баз.</li>
             </ul>
             <h3>Власні набори</h3>
@@ -536,8 +542,9 @@ Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 aur/ayugram-desktop-bin
 abs/nano-custom
 extra/firefox
+local/my-pkg
 Err/local-thing</code></pre>
-            <p>Префиксы: имя любого sync-репозитория (включая сторонние), <code>aur/</code>, <code>abs/</code> или <code>Err/</code> (источник неизвестен).</p>
+            <p>Префиксы: имя любого sync-репозитория (включая сторонние), <code>aur/</code>, <code>abs/</code>, <code>local/</code> (<code>--usepkgbuild</code>, <code>--usepkg</code>) или <code>Err/</code> (источник неизвестен).</p>
             <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">rg keyring /etc/portage/world</span>
 cachyos/archlinux-keyring
 cachyos/cachyos-keyring
@@ -545,7 +552,7 @@ chaotic-aur/chaotic-keyring</code></pre>
             <h3>Два смысла <code>@world</code></h3>
             <ul>
               <li><strong><code>emerge @world</code></strong> (без <code>-u</code>) — <em>provision</em>: установить то, что есть в world, но ещё не на системе.</li>
-              <li><strong><code>emerge -u @world</code></strong> (или <code>emerge -u</code>) — <em>upgrade</em>: обновить всё уже установленное. World не читает.</li>
+              <li><strong><code>emerge -u @world</code></strong> — <em>upgrade</em>: обновляет всё уже установленное (репо + AUR). World не читает; голый <code>emerge -u</code> печатает справку, как в Portage.</li>
               <li><strong><code>emerge --sync</code></strong> — только обновление баз.</li>
             </ul>
             <h3>Пользовательские наборы</h3>
@@ -859,18 +866,18 @@ nvidia-open-dkms</code></pre>
           <div class="lang-block" data-lang-block="en">
             <pre><code>emerge neovim                              # repos → AUR fallback
 emerge neovim-git --aur                    # AUR only, recursive AUR deps
-emerge neovim --repos                      # official repos only
+emerge neovim --repos                      # official repos only (no AUR requests, also with -u)
 emerge neovim --abs                        # ABS in bwrap
 emerge abs/nano aur/setrixtui              # source prefixes
 emerge -u @world                           # full upgrade (does not read world)
 emerge @world                              # provision from world
-emerge -u --exclude linux --keep-going     # upgrade, skip one, don't stop on failure
+emerge -u @world --exclude linux --keep-going     # upgrade, skip one, don't stop on failure
 emerge -at @fonts --deep                   # sets, tree plan
 emerge --scan neovim-git --aur             # audit only
 emerge --usepkgbuild ~/src/my-pkg     # local PKGBUILD (scanner + sandbox)
 emerge --usepkg ./foo-1.0-1-x86_64.pkg.tar.zst  # built archive (pinned + audited)
 emerge --localrepo-clean                       # drop ae-* entries that are no longer installed
-emerge -u --devel                          # upgrade + rebuild moved -git
+emerge -u @world --devel                          # upgrade + rebuild moved -git
 emerge --revdep-rebuild                    # broken shared-library links
 emerge --batchinstall pkgs.txt             # mass-install from list
 emerge -cp --show-protected                # orphans, incl. those kept by world
@@ -880,8 +887,8 @@ emerge --resume                            # resume interrupted run</code></pre>
             <p>See the <a href="flags.html">Flags</a> page for the full table.</p>
 
             <h3>Mixed sources + parallel jobs</h3>
-            <p>Repo packages, ABS and AUR in one plan; <code>--jobsr</code> / <code>--jobsa</code> control parallelism for official installs and AUR/ABS builds:</p>
-            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at aur/setrixtui cachyos-extra-v3/neovim abs/nano --jobsr=7 --jobsa=2</span>
+            <p>Repo packages, ABS and AUR in one plan; <code>--jobs</code> / <code>--jobsa</code> control parallelism for official installs and AUR/ABS builds:</p>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at aur/setrixtui cachyos-extra-v3/neovim abs/nano --jobs=7 --jobsa=2</span>
 
 These are the packages that would be merged, in order:
 
@@ -898,7 +905,7 @@ Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Jobs: 3 of 3 complete</code></pre>
             <h3>Transaction hooks</h3>
             <p>Pre/post-transaction hooks (DKMS, initramfs, …) show up live during repo installs:</p>
-            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at linux-zen linux-zen-headers --jobsr=10</span>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at linux-zen linux-zen-headers --jobs=10</span>
 ...
 Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Running pre-transaction hooks...
@@ -916,18 +923,18 @@ Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
           <div class="lang-block" data-lang-block="ua" hidden>
             <pre><code>emerge neovim                              # репо → fallback на AUR
 emerge neovim-git --aur                    # лише AUR, рекурсивні AUR-залежності
-emerge neovim --repos                      # лише офіційні репозиторії
+emerge neovim --repos                      # лише офіційні репо (без запитів до AUR, також з -u)
 emerge neovim --abs                        # ABS у bwrap
 emerge abs/nano aur/setrixtui              # префікси джерел
 emerge -u @world                           # повне оновлення (world не читає)
 emerge @world                              # provision зі world
-emerge -u --exclude linux --keep-going     # оновити, пропустити один, не зупинятися при збої
+emerge -u @world --exclude linux --keep-going     # оновити, пропустити один, не зупинятися при збої
 emerge -at @fonts --deep                   # набори, план деревом
 emerge --scan neovim-git --aur             # лише аудит
 emerge --usepkgbuild ~/src/my-pkg     # локальний PKGBUILD (сканер + sandbox)
 emerge --usepkg ./foo-1.0-1-x86_64.pkg.tar.zst  # зібраний архів (pin + аудит)
 emerge --localrepo-clean                       # прибрати записи ae-*, чиї пакунки вже не встановлені
-emerge -u --devel                          # оновити + перезібрати -git, що пішли вперед
+emerge -u @world --devel                          # оновити + перезібрати -git, що пішли вперед
 emerge --revdep-rebuild                    # биті посилання на бібліотеки
 emerge --batchinstall pkgs.txt             # масове встановлення зі списку
 emerge -cp --show-protected                # сироти, зокрема утримані world
@@ -937,8 +944,8 @@ emerge --resume                            # продовжити перерве
             <p>Повна таблиця — на сторінці <a href="flags.html">Прапори</a>.</p>
 
             <h3>Змішані джерела + паралельні jobs</h3>
-            <p>Пакунки з репо, ABS і AUR в одному плані; <code>--jobsr</code> / <code>--jobsa</code> задають паралелізм для офіційних встановлень і збірок AUR/ABS:</p>
-            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at aur/setrixtui cachyos-extra-v3/neovim abs/nano --jobsr=7 --jobsa=2</span>
+            <p>Пакунки з репо, ABS і AUR в одному плані; <code>--jobs</code> / <code>--jobsa</code> задають паралелізм для офіційних встановлень і збірок AUR/ABS:</p>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at aur/setrixtui cachyos-extra-v3/neovim abs/nano --jobs=7 --jobsa=2</span>
 
 These are the packages that would be merged, in order:
 
@@ -955,7 +962,7 @@ Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Jobs: 3 of 3 complete</code></pre>
             <h3>Хуки транзакції</h3>
             <p>Pre/post-transaction хуки (DKMS, initramfs, …) з’являються наживо під час встановлень з репо:</p>
-            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at linux-zen linux-zen-headers --jobsr=10</span>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at linux-zen linux-zen-headers --jobs=10</span>
 ...
 Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Running pre-transaction hooks...
@@ -973,18 +980,18 @@ Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 <div class="lang-block" data-lang-block="ru" hidden>
             <pre><code>emerge neovim                              # репозитории → fallback на AUR
 emerge neovim-git --aur                    # только AUR, рекурсивные зависимости AUR
-emerge neovim --repos                      # только официальные репозитории
+emerge neovim --repos                      # только официальные репо (без запросов к AUR, также с -u)
 emerge neovim --abs                        # ABS в песочнице
 emerge abs/nano aur/setrixtui              # префиксы источников
 emerge -u @world                           # полное обновление (world не читает)
 emerge @world                              # provision из world
-emerge -u --exclude linux --keep-going     # обновить, пропустить один, не останавливаться при сбое
+emerge -u @world --exclude linux --keep-going     # обновить, пропустить один, не останавливаться при сбое
 emerge -at @fonts --deep                   # наборы, план деревом
 emerge --scan neovim-git --aur             # только аудит
 emerge --usepkgbuild ~/src/my-pkg     # локальный PKGBUILD (сканер + sandbox)
 emerge --usepkg ./foo-1.0-1-x86_64.pkg.tar.zst  # готовый архив (pin + аудит)
 emerge --localrepo-clean                       # убрать записи ae-*, чьи пакеты уже не установлены
-emerge -u --devel                          # обновить + пересобрать -git, ушедшие вперёд
+emerge -u @world --devel                          # обновить + пересобрать -git, ушедшие вперёд
 emerge --revdep-rebuild                    # битые ссылки на библиотеки
 emerge --batchinstall pkgs.txt             # массовая установка из списка
 emerge -cp --show-protected                # сироты, включая удержанные world
@@ -993,8 +1000,8 @@ emerge --undo                              # отменить последнюю
 emerge --resume                            # продолжить прерванный запуск</code></pre>
 
             <h3>Смешанные источники + параллельные jobs</h3>
-            <p>Пакеты из репо, ABS и AUR в одном плане; <code>--jobsr</code> / <code>--jobsa</code> задают параллелизм для официальных установок и сборок AUR/ABS:</p>
-            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at aur/setrixtui cachyos-extra-v3/neovim abs/nano --jobsr=7 --jobsa=2</span>
+            <p>Пакеты из репо, ABS и AUR в одном плане; <code>--jobs</code> / <code>--jobsa</code> задают параллелизм для официальных установок и сборок AUR/ABS:</p>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at aur/setrixtui cachyos-extra-v3/neovim abs/nano --jobs=7 --jobsa=2</span>
 
 These are the packages that would be merged, in order:
 
@@ -1011,7 +1018,7 @@ Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Jobs: 3 of 3 complete</code></pre>
             <h3>Хуки транзакции</h3>
             <p>Pre/post-transaction хуки (DKMS, initramfs, …) показываются наживую при установках из репо:</p>
-            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at linux-zen linux-zen-headers --jobsr=10</span>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge -at linux-zen linux-zen-headers --jobs=10</span>
 ...
 Would you like to merge these packages? [Yes/No] <span class="t-in">y</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Running pre-transaction hooks...
@@ -1161,7 +1168,7 @@ Total: 2 orphaned package(s) to remove
 <span class="t-ok">&gt;&gt;&gt;</span> Running post-transaction hooks...
 <span class="t-ok">&gt;&gt;&gt;</span> Removing from world...</code></pre>
             <h3>Sync, refresh, info</h3>
-            <p><code>--sync</code> refreshes the databases, <code>--refresh</code> forces it (<code>-Syy</code>). <code>--info</code> prints the system, repositories, effective make.conf overrides, mask/world counts and log totals.</p>
+            <p><code>--sync</code> refreshes the databases, <code>--refresh</code> forces it (<code>-Syy</code>). <code>--info</code> prints the system, repositories, effective make.conf overrides, mask/world counts and log totals. <code>--pkginfo &lt;pkg&gt;</code> is an installed-package card (like a short <code>pacman -Qi</code>); with <code>-v</code> it also lists the files.</p>
             <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge --sync</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Syncing package databases...
 <span class="t-ok">&gt;&gt;&gt;</span> core... done
@@ -1173,12 +1180,12 @@ Total: 2 orphaned package(s) to remove
 <span class="t-ok">&gt;&gt;&gt;</span> core... done
 <span class="t-ok">&gt;&gt;&gt;</span> extra... done</code></pre>
 <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge --info</span>
-aura-emerge 3.0.39-beta (alpm crate v5.0.2 - libalpm v16.0.1, linux 7.2.9-2-cachyos-bore, x86_64)
+aura-emerge 3.0.44-beta (alpm crate v5.0.2 - libalpm v16.0.1, linux 7.2.9-2-cachyos-bore, x86_64)
 ======================================================================
 System uname: Linux 7.2.9-2-cachyos-bore #1 SMP PREEMPT_DYNAMIC x86_64
 profile: none (/etc/portage/make.profile not set)
 CPU: AMD Ryzen 7 7435HS
-Jobs:       --jobsr=8 (repo), --jobsa=1 (aur/abs)
+Jobs:       --jobs=8 (repo), --jobsa=1 (aur/abs)
 
 Repositories:
 
@@ -1187,7 +1194,7 @@ core
     Include = /etc/pacman.d/mirrorlist  (Server = https://…/$repo/os/$arch)
 ...
 make.conf: /etc/portage/make.conf
-    EMERGE_DEFAULT_OPTS="--jobsr=8 --tree --deep"
+    EMERGE_DEFAULT_OPTS="--jobs=8 --tree --deep"
     CFLAGS="-march=znver3 -O2 …"  (overrides makepkg.conf)
 mask: 8 entry(ies) (/etc/portage/package.mask)
 
@@ -1335,7 +1342,7 @@ Total: 2 orphaned package(s) to remove
 <span class="t-ok">&gt;&gt;&gt;</span> Running post-transaction hooks...
 <span class="t-ok">&gt;&gt;&gt;</span> Removing from world...</code></pre>
             <h3>Sync, refresh, info</h3>
-            <p><code>--sync</code> оновлює бази, <code>--refresh</code> робить це примусово (<code>-Syy</code>). <code>--info</code> друкує систему, репозиторії, чинні перевизначення make.conf, кількість mask/world і підсумки журналу.</p>
+            <p><code>--sync</code> оновлює бази, <code>--refresh</code> робить це примусово (<code>-Syy</code>). <code>--info</code> друкує систему, репозиторії, чинні перевизначення make.conf, кількість mask/world і підсумки журналу. <code>--pkginfo &lt;pkg&gt;</code> — картка встановленого пакунка (як короткий <code>pacman -Qi</code>); з <code>-v</code> додатково перелічує файли.</p>
             <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge --sync</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Syncing package databases...
 <span class="t-ok">&gt;&gt;&gt;</span> core... done
@@ -1347,12 +1354,12 @@ Total: 2 orphaned package(s) to remove
 <span class="t-ok">&gt;&gt;&gt;</span> core... done
 <span class="t-ok">&gt;&gt;&gt;</span> extra... done</code></pre>
 <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge --info</span>
-aura-emerge 3.0.39-beta (alpm crate v5.0.2 - libalpm v16.0.1, linux 7.2.9-2-cachyos-bore, x86_64)
+aura-emerge 3.0.44-beta (alpm crate v5.0.2 - libalpm v16.0.1, linux 7.2.9-2-cachyos-bore, x86_64)
 ======================================================================
 System uname: Linux 7.2.9-2-cachyos-bore #1 SMP PREEMPT_DYNAMIC x86_64
 profile: none (/etc/portage/make.profile not set)
 CPU: AMD Ryzen 7 7435HS
-Jobs:       --jobsr=8 (repo), --jobsa=1 (aur/abs)
+Jobs:       --jobs=8 (repo), --jobsa=1 (aur/abs)
 
 Repositories:
 
@@ -1361,7 +1368,7 @@ core
     Include = /etc/pacman.d/mirrorlist  (Server = https://…/$repo/os/$arch)
 ...
 make.conf: /etc/portage/make.conf
-    EMERGE_DEFAULT_OPTS="--jobsr=8 --tree --deep"
+    EMERGE_DEFAULT_OPTS="--jobs=8 --tree --deep"
     CFLAGS="-march=znver3 -O2 …"  (overrides makepkg.conf)
 mask: 8 entry(ies) (/etc/portage/package.mask)
 
@@ -1509,7 +1516,7 @@ Total: 2 orphaned package(s) to remove
 <span class="t-ok">&gt;&gt;&gt;</span> Running post-transaction hooks...
 <span class="t-ok">&gt;&gt;&gt;</span> Removing from world...</code></pre>
             <h3>Sync, refresh, info</h3>
-            <p><code>--sync</code> обновляет базы, <code>--refresh</code> делает это принудительно (<code>-Syy</code>). <code>--info</code> печатает систему, репозитории, действующие переопределения make.conf, счётчики mask/world и итоги журнала.</p>
+            <p><code>--sync</code> обновляет базы, <code>--refresh</code> делает это принудительно (<code>-Syy</code>). <code>--info</code> печатает систему, репозитории, действующие переопределения make.conf, счётчики mask/world и итоги журнала. <code>--pkginfo &lt;pkg&gt;</code> — карточка установленного пакета (как короткий <code>pacman -Qi</code>); с <code>-v</code> дополнительно перечисляет файлы.</p>
             <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge --sync</span>
 <span class="t-ok">&gt;&gt;&gt;</span> Syncing package databases...
 <span class="t-ok">&gt;&gt;&gt;</span> core... done
@@ -1521,12 +1528,12 @@ Total: 2 orphaned package(s) to remove
 <span class="t-ok">&gt;&gt;&gt;</span> core... done
 <span class="t-ok">&gt;&gt;&gt;</span> extra... done</code></pre>
 <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">emerge --info</span>
-aura-emerge 3.0.39-beta (alpm crate v5.0.2 - libalpm v16.0.1, linux 7.2.9-2-cachyos-bore, x86_64)
+aura-emerge 3.0.44-beta (alpm crate v5.0.2 - libalpm v16.0.1, linux 7.2.9-2-cachyos-bore, x86_64)
 ======================================================================
 System uname: Linux 7.2.9-2-cachyos-bore #1 SMP PREEMPT_DYNAMIC x86_64
 profile: none (/etc/portage/make.profile not set)
 CPU: AMD Ryzen 7 7435HS
-Jobs:       --jobsr=8 (repo), --jobsa=1 (aur/abs)
+Jobs:       --jobs=8 (repo), --jobsa=1 (aur/abs)
 
 Repositories:
 
@@ -1535,7 +1542,7 @@ core
     Include = /etc/pacman.d/mirrorlist  (Server = https://…/$repo/os/$arch)
 ...
 make.conf: /etc/portage/make.conf
-    EMERGE_DEFAULT_OPTS="--jobsr=8 --tree --deep"
+    EMERGE_DEFAULT_OPTS="--jobs=8 --tree --deep"
     CFLAGS="-march=znver3 -O2 …"  (overrides makepkg.conf)
 mask: 8 entry(ies) (/etc/portage/package.mask)
 
@@ -1559,7 +1566,7 @@ Total: 1 missing dependency
           <div class="lang-block" data-lang-block="en">
             <h3>--exclude</h3>
             <p><code>--exclude &lt;atom&gt;</code> (repeatable or comma-separated) leaves a package out of the current run: installs, <code>-u</code>, <code>@world</code>, depclean/prune and revdep.</p>
-            <pre><code>emerge -u --exclude linux --exclude aur/ayugram-desktop-bin
+            <pre><code>emerge -u @world --exclude linux --exclude aur/ayugram-desktop-bin
 emerge --exclude firefox @world</code></pre>
             <p>Names are compared bare, so <code>--exclude extra/nano</code> and <code>--exclude nano</code> both skip <code>nano</code>. Skipped packages are reported: <code>&gt;&gt;&gt; N package(s) skipped by --exclude: …</code>. Unlike <a href="#mask">package.mask</a>, an exclude is not persistent: it applies to one run only. A resume keeps it: <code>--resume</code> / <code>--resume --skipfirst</code> replay the saved <code>--exclude=&lt;value&gt;</code> tokens, so the retry skips the same packages.</p>
             <h3>--keep-going</h3>
@@ -1580,7 +1587,7 @@ emerge --exclude firefox @world</code></pre>
           <div class="lang-block" data-lang-block="ua" hidden>
             <h3>--exclude</h3>
             <p><code>--exclude &lt;atom&gt;</code> (можна повторювати або перелічувати через кому) виключає пакунок із поточного запуску: встановлення, <code>-u</code>, <code>@world</code>, depclean/prune і revdep.</p>
-            <pre><code>emerge -u --exclude linux --exclude aur/ayugram-desktop-bin
+            <pre><code>emerge -u @world --exclude linux --exclude aur/ayugram-desktop-bin
 emerge --exclude firefox @world</code></pre>
             <p>Назви порівнюються без префікса репозиторію, тож <code>--exclude extra/nano</code> і <code>--exclude nano</code> обидва пропускають <code>nano</code>. Про пропущені пакунки виводиться повідомлення: <code>&gt;&gt;&gt; N package(s) skipped by --exclude: …</code>. На відміну від <a href="#mask">package.mask</a>, виключення не є постійним: воно діє лише в одному запуску. Resume його пам'ятає: <code>--resume</code> / <code>--resume --skipfirst</code> відтворюють збережені токени <code>--exclude=&lt;значення&gt;</code>, тож повтор пропускає ті самі пакунки.</p>
             <h3>--keep-going</h3>
@@ -1603,8 +1610,8 @@ emerge --exclude firefox @world</code></pre>
             <p><code>--exclude &lt;atom&gt;</code> (можно повторять или через запятую) исключает пакет из текущего запуска: установки, <code>-u</code>, <code>@world</code>, <code>--depclean</code>/<code>--prune</code> (защищает от удаления) и <code>--revdep-rebuild</code>. Исключение сохраняется и для <code>--resume</code>: токены <code>--exclude=&lt;значение&gt;</code> воспроизводятся при повторном запуске.</p>
             <h3>--keep-going</h3>
             <p><code>--keep-going</code> не останавливает пакетную операцию (<code>@world</code>, <code>-u</code>, <code>--batchinstall</code>, мультипакетные установки) на первой ошибке. Собирает сбои, печатает сводку и завершается с ненулевым кодом. Позже <code>--resume</code> повторит только неудавшееся.</p>
-            <pre><code>emerge -u --exclude linux --exclude aur/ayugram-desktop-bin
-emerge -u --keep-going
+            <pre><code>emerge -u @world --exclude linux --exclude aur/ayugram-desktop-bin
+emerge -u @world --keep-going
 emerge --resume</code></pre>
           </div>
         </section>
@@ -1701,6 +1708,7 @@ emerge -pt noctalia --aur --deep</code></pre>
             <ul>
               <li><strong>Quiet builds by default.</strong> makepkg/compiler output is hidden to keep the <code>&gt;&gt;&gt;</code> lines readable; <code>--debug</code> (or <code>AE_DEBUG=1</code>) shows it live, and a failed build always dumps the captured log. <code>--log PATH</code> writes a session log for bug reports.</li>
               <li><strong>Heartbeat.</strong> During a quiet build a line every 30 s reports the pid and memory (<em>still building … process alive</em>). If the build is killed (OOM / <code>SIGKILL</code>), that is reported explicitly instead of looking like a compiler error.</li>
+              <li><strong>Parallel jobs.</strong> <code>--jobs=N</code> installs up to N official-repo packages at once, <code>--jobsa=N</code> runs up to N AUR/ABS builds (defaults 1 and 1). <code>--load-average=X</code> holds back new builds while the one-minute load is above X (never when nothing else is running); <code>--nospinner</code> removes the live Jobs line. If the helper rejects one package of a batch (for example, because it is masked), the batch is retried one package at a time so the rest still gets installed. Keep defaults in <code>EMERGE_DEFAULT_OPTS</code>.</li>
               <li><strong>Source cache.</strong> <code>SRCDEST</code> defaults to <code>~/.cache/aura-emerge/sources</code> for <em>all</em> AUR/ABS builds, not only VCS ones; PKGBUILD checkouts persist under <code>~/.cache/aura-emerge/build/{aur,abs}/</code> and are refreshed in place. A <code>SRCDEST</code> in <code>makepkg.conf</code> wins. Wipe the cache with <code>emerge --clean-source-cache</code>.</li>
               <li><strong>Harmless noise.</strong> <code>libfakeroot internal error: payload not recognized!</code> inside the sandbox is an upstream fakeroot message; the package still builds. It is intentionally not filtered.</li>
             </ul>
@@ -1710,6 +1718,7 @@ emerge -pt noctalia --aur --deep</code></pre>
             <ul>
               <li><strong>Збірки мовчазні за замовчуванням.</strong> Вивід makepkg/компілятора приховано, щоб рядки <code>&gt;&gt;&gt;</code> лишалися читабельними; <code>--debug</code> (або <code>AE_DEBUG=1</code>) показує його наживо, а невдала збірка завжди друкує збережений лог. <code>--log PATH</code> пише журнал сесії для баг-репортів.</li>
               <li><strong>Heartbeat.</strong> Під час тихої збірки кожні 30 с з’являється рядок із pid і пам’яттю (<em>still building … process alive</em>). Якщо збірку вбито (OOM / <code>SIGKILL</code>), про це повідомляється прямо, а не як про помилку компілятора.</li>
+              <li><strong>Паралельні задачі.</strong> <code>--jobs=N</code> встановлює до N пакунків з офіційних репо одночасно, <code>--jobsa=N</code> запускає до N збірок AUR/ABS (типово 1 і 1). <code>--load-average=X</code> притримує нові збірки, поки одномінутне навантаження вище за X (але не тоді, коли більше нічого не виконується); <code>--nospinner</code> прибирає живий рядок Jobs. Якщо helper відхиляє один пакунок пакета (наприклад, через маску), пакет повторюється по одному пакунку, щоб решта все одно встановилася. Типові значення зручно тримати в <code>EMERGE_DEFAULT_OPTS</code>.</li>
               <li><strong>Кеш джерел.</strong> <code>SRCDEST</code> за замовчуванням — <code>~/.cache/aura-emerge/sources</code> для <em>всіх</em> збірок AUR/ABS, а не лише VCS; checkout-и PKGBUILD зберігаються в <code>~/.cache/aura-emerge/build/{aur,abs}/</code> і оновлюються на місці. <code>SRCDEST</code> у <code>makepkg.conf</code> має пріоритет. Очистити кеш: <code>emerge --clean-source-cache</code>.</li>
               <li><strong>Безпечний шум.</strong> <code>libfakeroot internal error: payload not recognized!</code> у пісочниці — повідомлення upstream-fakeroot; пакунок усе одно збирається. Його навмисно не фільтруємо.</li>
             </ul>
@@ -1719,9 +1728,78 @@ emerge -pt noctalia --aur --deep</code></pre>
             <ul>
               <li><strong>Сборки тихие по умолчанию.</strong> Вывод makepkg/компилятора скрыт, чтобы строки <code>&gt;&gt;&gt;</code> оставались читаемыми; <code>--debug</code> (или <code>AE_DEBUG=1</code>) показывает его вживую, а упавшая сборка всегда печатает сохранённый лог. <code>--log PATH</code> пишет журнал сессии для баг-репортов.</li>
               <li><strong>Heartbeat.</strong> Во время тихой сборки каждые 30 с выводится строка с pid и памятью (<em>still building … process alive</em>). Если сборку убили (OOM / <code>SIGKILL</code>), об этом сообщается прямо, а не как об ошибке компилятора.</li>
+              <li><strong>Параллельные задачи.</strong> <code>--jobs=N</code> устанавливает до N пакетов из официальных репо одновременно, <code>--jobsa=N</code> запускает до N сборок AUR/ABS (по умолчанию 1 и 1). <code>--load-average=X</code> придерживает новые сборки, пока одноминутная нагрузка выше X (но не тогда, когда больше ничего не выполняется); <code>--nospinner</code> убирает живую строку Jobs. Если helper отклоняет один пакет из пакета, пачка повторяется по одному пакету, чтобы остальное всё равно установилось. Значения по умолчанию удобно держать в <code>EMERGE_DEFAULT_OPTS</code>.</li>
               <li><strong>Кэш исходников.</strong> <code>SRCDEST</code> по умолчанию — <code>~/.cache/aura-emerge/sources</code> для <em>всех</em> сборок AUR/ABS, а не только VCS; checkout-ы PKGBUILD хранятся в <code>~/.cache/aura-emerge/build/{aur,abs}/</code> и обновляются на месте. <code>SRCDEST</code> в <code>makepkg.conf</code> имеет приоритет. Очистить кэш: <code>emerge --clean-source-cache</code>.</li>
               <li><strong>Безвредный шум.</strong> <code>libfakeroot internal error: payload not recognized!</code> в песочнице — сообщение upstream-fakeroot; пакет всё равно собирается. Его намеренно не фильтруем.</li>
             </ul>
+          </div>
+        </section>
+
+        <section id="conflicts">
+          <h2>Conflicts (blockers) and replaces=</h2>
+          <div class="lang-block" data-lang-block="en">
+            <p>Installed packages that block an incoming one are shown before the install starts, as Portage blockers:</p>
+            <pre class="term term-blue"><code>[ebuild  N    ] pipewire-jack-1:1.4.2-1
+            [conflict     ] jack2-1.9.22-1 ("jack2" is blocking pipewire-jack-1:1.4.2-1)</code></pre>
+            <p>The check covers every source in the run: the repo plan (libalpm), AUR packages and their AUR dependencies, ABS packages (from <code>.SRCINFO</code>: <code>provides</code>/<code>conflicts</code>) and a bare <code>@world</code>. Sources are also checked <strong>against each other</strong>: if two packages in one run block each other (say, one from a repo and one from the AUR), it is shown as <code>[blocks]</code> and nothing is installed. Installed blockers need a single <code>Yes</code> (always asked); the packages that need them are listed first, and <a href="#hold">package.protect</a> entries are never removed. Whatever the pre-check could not see (for example, no network for <code>.SRCINFO</code>) is still caught during the package’s installation.</p>
+            <h3>Replaced packages (replaces=)</h3>
+            <p>A newer package can declare that it replaces an installed one (a rename or a merge). Such pairs are shown in the plan as <code>[ebuild  N] repo/new [ver] (replaces old [ver])</code> and are applied only after a separate question (always asked, default No); the old package is removed in the same transaction. Not offered: a replacer blocked by <a href="#mask">package.mask</a>, a replacer shadowed by a package of the same name in a repository of higher priority, and a replaced package that is frozen, excluded or protected.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ua" hidden>
+            <p>Встановлені пакунки, що блокують вхідний, показуються до початку встановлення як блокери Portage:</p>
+            <pre class="term term-blue"><code>[ebuild  N    ] pipewire-jack-1:1.4.2-1
+            [conflict     ] jack2-1.9.22-1 ("jack2" is blocking pipewire-jack-1:1.4.2-1)</code></pre>
+            <p>Перевірка охоплює кожне джерело в запуску: план репо (libalpm), пакунки AUR та їхні AUR-залежності, пакунки ABS (з <code>.SRCINFO</code>: <code>provides</code>/<code>conflicts</code>) і голий <code>@world</code>. Джерела також перевіряються <strong>одне проти одного</strong>: якщо два пакунки в одному запуску блокують один одного (скажімо, один із репо, інший з AUR), це показується як <code>[blocks]</code>, і нічого не встановлюється. Встановленим блокерам потрібне одне <code>Yes</code> (питається завжди); пакунки, яким вони потрібні, перелічуються першими, а записи <a href="#hold">package.protect</a> ніколи не видаляються. Усе, чого попередня перевірка не побачила (наприклад, немає мережі для <code>.SRCINFO</code>), усе одно ловиться під час встановлення пакунка.</p>
+            <h3>Замінені пакунки (replaces=)</h3>
+            <p>Новіший пакунок може оголосити, що він замінює встановлений (перейменування чи злиття). Такі пари показуються в плані як <code>[ebuild  N] repo/new [ver] (replaces old [ver])</code> і застосовуються лише після окремого запитання (питається завжди, типово No); старий пакунок видаляється в тій самій транзакції. Не пропонуються: замінник, заблокований <a href="#mask">package.mask</a>, замінник, перекритий пакунком з тією ж назвою в репозиторії вищого пріоритету, і замінений пакунок, який заморожений, виключений або захищений.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ru" hidden>
+            <p>Установленные пакеты, блокирующие входящий, показываются до начала установки как блокеры Portage:</p>
+            <pre class="term term-blue"><code>[ebuild  N    ] pipewire-jack-1:1.4.2-1
+            [conflict     ] jack2-1.9.22-1 ("jack2" is blocking pipewire-jack-1:1.4.2-1)</code></pre>
+            <p>Проверка охватывает каждый источник в запуске: план репо (libalpm), пакеты AUR и их AUR-зависимости, пакеты ABS (из <code>.SRCINFO</code>: <code>provides</code>/<code>conflicts</code>) и голый <code>@world</code>. Источники также проверяются <strong>друг против друга</strong>: если два пакета в одном запуске блокируют друг друга (скажем, один из репо, другой из AUR), это показывается как <code>[blocks]</code>, и ничего не устанавливается. Установленным блокерам нужно одно <code>Yes</code> (спрашивается всегда); пакеты, которым они нужны, перечисляются первыми, а записи <a href="#hold">package.protect</a> никогда не удаляются. Всё, что предварительная проверка не увидела (например, нет сети для <code>.SRCINFO</code>), всё равно ловится во время установки пакета.</p>
+            <h3>Заменённые пакеты (replaces=)</h3>
+            <p>Более новый пакет может объявить, что он заменяет установленный (переименование или слияние). Такие пары показываются в плане как <code>[ebuild  N] repo/new [ver] (replaces old [ver])</code> и применяются только после отдельного вопроса (спрашивается всегда, по умолчанию No); старый пакет удаляется в той же транзакции. Не предлагаются: заменитель, заблокированный <a href="#mask">package.mask</a>, заменитель, перекрытый пакетом с тем же именем в репозитории более высокого приоритета, и заменяемый пакет, который заморожен, исключён или защищён.</p>
+          </div>
+        </section>
+
+        <section id="removing">
+          <h2>Removing: -C, -c, --prune</h2>
+          <div class="lang-block" data-lang-block="en">
+            <p><code>-C</code> removes the named packages, <code>-c</code> removes orphans, <code>--prune</code> removes everything that is not in world (it always shows the list and asks, also without <code>-a</code>, and refuses when world is empty). <code>-C</code> prints what is <code>selected</code>, <code>protected</code> and <code>omitted</code>; then <code>-C</code> and <code>-c</code> wait 5 seconds (<code>Unmerging in: 5 4 3 2 1</code>, Ctrl-C aborts) unless <code>-a</code> has already asked or <code>-p</code> is set. After <code>-C</code>, the names are also dropped from world.</p>
+            <p><code>-c</code> never removes a world entry, a member of a set recorded in world, a <code>package.protect</code> entry or an <code>@system</code> package from the profile. It reports how many were skipped; <code>--show-protected</code> lists them. With arguments, <code>-c</code> acts as a dependency-aware unmerge: only packages nobody needs are removed (<code>-cv</code> shows the reverse dependencies that block removal).</p>
+            <ul>
+            <li><strong>Also respected from <code>pacman.conf</code>:</strong> <code>HoldPkg</code> (removing such a package needs its name typed as confirmation, on every removal path), <code>IgnorePkg</code> and <code>IgnoreGroup</code> (not upgraded).</li>
+            <li>Removing a package keeps its modified configuration files as <code>&lt;file&gt;.pacsave</code>, as <code>pacman -R</code> does; every <code>.pacnew</code> / <code>.pacsave</code> that libalpm creates is listed after the transaction.</li>
+            <li>SIGINT, SIGTERM and SIGHUP (and the death of the front end) interrupt a running transaction at libalpm’s next safe point and release the database lock; a stale <code>db.lck</code> is not left behind.</li>
+            </ul>
+            <pre><code>emerge -cp --show-protected
+            emerge -c
+            emerge --unmerge --ask linux-zen-headers</code></pre>
+          </div>
+          <div class="lang-block" data-lang-block="ua" hidden>
+            <p><code>-C</code> видаляє названі пакунки, <code>-c</code> видаляє сироти, <code>--prune</code> видаляє все, чого немає у world (завжди показує список і питає, також без <code>-a</code>, і відмовляє, якщо world порожній). <code>-C</code> друкує, що <code>selected</code>, <code>protected</code> і <code>omitted</code>; далі <code>-C</code> і <code>-c</code> чекають 5 секунд (<code>Unmerging in: 5 4 3 2 1</code>, Ctrl-C перериває), якщо <code>-a</code> уже спитав або задано <code>-p</code>. Після <code>-C</code> назви також прибираються з world.</p>
+            <p><code>-c</code> ніколи не видаляє запис world, учасника набору, записаного у world, запис <code>package.protect</code> або пакунок <code>@system</code> із профілю. Він повідомляє, скільки пропущено; <code>--show-protected</code> їх перелічує. З аргументами <code>-c</code> працює як unmerge з урахуванням залежностей: видаляються лише пакунки, які нікому не потрібні (<code>-cv</code> показує зворотні залежності, що блокують видалення).</p>
+            <ul>
+            <li><strong>Також враховується з <code>pacman.conf</code>:</strong> <code>HoldPkg</code> (для видалення такого пакунка треба ввести його назву як підтвердження, на кожному шляху видалення), <code>IgnorePkg</code> і <code>IgnoreGroup</code> (не оновлюються).</li>
+            <li>Видалення пакунка зберігає його змінені конфігураційні файли як <code>&lt;file&gt;.pacsave</code>, як і <code>pacman -R</code>; кожен <code>.pacnew</code> / <code>.pacsave</code>, створений libalpm, перелічується після транзакції.</li>
+            <li>SIGINT, SIGTERM і SIGHUP (і смерть фронтенду) перериють транзакцію в найближчій безпечній точці libalpm і зніматимуть блокування бази; застарілий <code>db.lck</code> не лишається.</li>
+            </ul>
+            <pre><code>emerge -cp --show-protected
+            emerge -c
+            emerge --unmerge --ask linux-zen-headers</code></pre>
+          </div>
+          <div class="lang-block" data-lang-block="ru" hidden>
+            <p><code>-C</code> удаляет названные пакеты, <code>-c</code> удаляет сироты, <code>--prune</code> удаляет всё, чего нет в world (всегда показывает список и спрашивает, также без <code>-a</code>, и отказывает, если world пуст). <code>-C</code> печатает, что <code>selected</code>, <code>protected</code> и <code>omitted</code>; затем <code>-C</code> и <code>-c</code> ждут 5 секунд (<code>Unmerging in: 5 4 3 2 1</code>, Ctrl-C прерывает), если <code>-a</code> уже спросил или задан <code>-p</code>. После <code>-C</code> имена также убираются из world.</p>
+            <p><code>-c</code> никогда не удаляет запись world, участника набора, записанного в world, запись <code>package.protect</code> или пакет <code>@system</code> из профиля. Он сообщает, сколько пропущено; <code>--show-protected</code> их перечисляет. С аргументами <code>-c</code> работает как unmerge с учётом зависимостей: удаляются только пакеты, которые никому не нужны (<code>-cv</code> показывает обратные зависимости, блокирующие удаление).</p>
+            <ul>
+            <li><strong>Также учитывается из <code>pacman.conf</code>:</strong> <code>HoldPkg</code> (для удаления такого пакета нужно ввести его имя как подтверждение, на каждом пути удаления), <code>IgnorePkg</code> и <code>IgnoreGroup</code> (не обновляются).</li>
+            <li>Удаление пакета сохраняет его изменённые конфигурационные файлы как <code>&lt;file&gt;.pacsave</code>, как и <code>pacman -R</code>; каждый <code>.pacnew</code> / <code>.pacsave</code>, созданный libalpm, перечисляется после транзакции.</li>
+            <li>SIGINT, SIGTERM и SIGHUP (и смерть фронтенда) прерывают транзакцию в ближайшей безопасной точке libalpm и снимают блокировку базы; устаревший <code>db.lck</code> не остаётся.</li>
+            </ul>
+            <pre><code>emerge -cp --show-protected
+            emerge -c
+            emerge --unmerge --ask linux-zen-headers</code></pre>
           </div>
         </section>
 
@@ -1824,7 +1902,7 @@ emerge --news all      # mark everything as read</code></pre>
 
 &gt;&gt;&gt; 2 new news item(s). Use `emerge --news &lt;N&gt;` to read one, `emerge --news all` to dismiss all.</code></pre>
             <ul>
-              <li>Read state is kept per user in <code>~/.cache/aura-emerge/news.state</code> — no root needed.</li>
+              <li>Read state is kept per user in <code>~/.cache/aura-emerge/news.state</code> — no root needed. The feed itself is cached for an hour in <code>~/.cache/aura-emerge/news.feed</code>.</li>
               <li>Before <code>-u</code>, a quick heads-up shows how many news items are unread. If the feed cannot be fetched the upgrade is never blocked.</li>
               <li>If the feed is unreachable, <code>--news</code> itself exits with an error.</li>
             </ul>
@@ -1843,13 +1921,13 @@ emerge --news all      # позначити все прочитаним</code></
 
 &gt;&gt;&gt; 2 new news item(s). Use `emerge --news &lt;N&gt;` to read one, `emerge --news all` to dismiss all.</code></pre>
             <ul>
-              <li>Стан прочитаного зберігається для кожного користувача в <code>~/.cache/aura-emerge/news.state</code> — root не потрібен.</li>
+              <li>Стан прочитаного зберігається для кожного користувача в <code>~/.cache/aura-emerge/news.state</code> — root не потрібен. Сама стрічка кешується на годину в <code>~/.cache/aura-emerge/news.feed</code>.</li>
               <li>Перед <code>-u</code> коротке нагадування показує кількість непрочитаних новин. Якщо стрічку не вдалося отримати, оновлення ніколи не блокується.</li>
               <li>Якщо стрічка недоступна, сама команда <code>--news</code> завершується з помилкою.</li>
             </ul>
           </div>
 <div class="lang-block" data-lang-block="ru" hidden>
-            <p><code>emerge --news</code> читает ленту <a href="https://archlinux.org/news/" target="_blank" rel="noopener">новостей Arch Linux</a>, в духе eselect-news. Состояние прочтения хранится в <code>~/.cache/aura-emerge/news.state</code> (root не нужен). Текст санитизируется (без ANSI/bidi-инъекций в терминал или state-файл).</p>
+            <p><code>emerge --news</code> читает ленту <a href="https://archlinux.org/news/" target="_blank" rel="noopener">новостей Arch Linux</a>, в духе eselect-news. Состояние прочтения хранится в <code>~/.cache/aura-emerge/news.state</code> (root не нужен). Текст санитизируется (без ANSI/bidi-инъекций в терминал или state-файл). Сама лента кэшируется на час в <code>~/.cache/aura-emerge/news.feed</code>.</p>
             <pre><code>emerge --news        # список, непрочитанное помечено [N]
 emerge --news 3      # прочитать пункт 3
 emerge --news all    # отметить всё прочитанным</code></pre>
@@ -1901,19 +1979,80 @@ sudo install -Dm644 misc/_eselect /usr/share/zsh/site-functions/_eselect</code><
 <span class="lang-block" data-lang-block="ru" hidden>Сборка и источники</span>
         </div>
 
+        <section id="fetchonly">
+          <h2>Build without installing: -B / -f / -O</h2>
+          <div class="lang-block" data-lang-block="en">
+            <p>Fetch or build now, install later — handy for offline machines and for keeping a reviewed set of archives.</p>
+            <div class="table-wrap"><table>
+            <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+            <tbody>
+            <tr><td><code>-B</code>, <code>--buildpkgonly</code></td><td>Archives only, no install: official → into <code>CacheDir</code>; AUR/ABS/local → built</td></tr>
+            <tr><td><code>-f</code>, <code>--fetchonly</code></td><td>Download only, the whole dependency tree: official → archives in <code>CacheDir</code>; AUR/ABS → clone + sources verified in the sandbox (<code>makepkg --verifysource</code>, into <code>SRCDEST</code>) for the package and its AUR/ABS dependencies; official dependencies as archives. No build, no install</td></tr>
+            <tr><td><code>--outdistfiles &lt;DIR&gt;</code></td><td>With <code>-B</code>/<code>-f</code>: copy the archives (with dependencies) into DIR; AUR/ABS checkouts are linked there</td></tr>
+            <tr><td><code>-O</code>, <code>--nodeps</code></td><td>Skip dependency resolution: official targets (<code>pacman -Sdd</code>); with <code>--usepkg</code> a single archive (<code>-Udd</code>). AUR/ABS: not implemented, a warning is printed</td></tr>
+            <tr><td><code>-o</code>, <code>--onlydeps</code></td><td>Only the dependencies of official targets (not the targets themselves), implies <code>-1</code>. AUR/ABS: not implemented</td></tr>
+            </tbody>
+            </table></div>
+            <pre><code>emerge -B neovim --aur                          # only build the archives
+            emerge -f neovim --aur --outdistfiles ~/ae-out   # only download the whole tree
+            emerge --usepkg ~/ae-out                         # install every archive from the directory
+            emerge --usepkg -O ./foo-1.0-1-x86_64.pkg.tar.zst  # one archive, no dependency check</code></pre>
+            <p><code>-B</code> and <code>-f</code> do not use local binaries from <code>ae-*</code>. What you get can be deployed later: <a href="#usepkg"><code>--usepkg &lt;DIR&gt;</code></a> installs every archive in a directory in one transaction.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ua" hidden>
+            <p>Завантажити чи зібрати зараз, встановити пізніше — зручно для офлайн-машин і для набору перевірених архівів.</p>
+            <div class="table-wrap"><table>
+            <thead><tr><th>Прапор</th><th>Що робить</th></tr></thead>
+            <tbody>
+            <tr><td><code>-B</code>, <code>--buildpkgonly</code></td><td>Лише архіви, без встановлення: офіційні → у <code>CacheDir</code>; AUR/ABS/локальні → збираються</td></tr>
+            <tr><td><code>-f</code>, <code>--fetchonly</code></td><td>Лише завантаження, усе дерево залежностей: офіційні → архіви в <code>CacheDir</code>; AUR/ABS → clone + джерела, перевірені в пісочниці (<code>makepkg --verifysource</code>, у <code>SRCDEST</code>) для пакунка та його AUR/ABS-залежностей; офіційні залежності — архівами. Без збірки і встановлення</td></tr>
+            <tr><td><code>--outdistfiles &lt;DIR&gt;</code></td><td>З <code>-B</code>/<code>-f</code>: скопіювати архіви (із залежностями) в DIR; AUR/ABS-чекаути лінкуються туди</td></tr>
+            <tr><td><code>-O</code>, <code>--nodeps</code></td><td>Пропустити розв’язання залежностей: офіційні цілі (<code>pacman -Sdd</code>); з <code>--usepkg</code> — один архів (<code>-Udd</code>). AUR/ABS: не реалізовано, друкується попередження</td></tr>
+            <tr><td><code>-o</code>, <code>--onlydeps</code></td><td>Лише залежності офіційних цілей (без самих цілей), має на увазі <code>-1</code>. AUR/ABS: не реалізовано</td></tr>
+            </tbody>
+            </table></div>
+            <pre><code>emerge -B neovim --aur                          # only build the archives
+            emerge -f neovim --aur --outdistfiles ~/ae-out   # only download the whole tree
+            emerge --usepkg ~/ae-out                         # install every archive from the directory
+            emerge --usepkg -O ./foo-1.0-1-x86_64.pkg.tar.zst  # one archive, no dependency check</code></pre>
+            <p><code>-B</code> і <code>-f</code> не використовують локальні бінарники з <code>ae-*</code>. Отримане можна розгорнути пізніше: <a href="#usepkg"><code>--usepkg &lt;DIR&gt;</code></a> встановлює всі архіви з каталогу однією транзакцією.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ru" hidden>
+            <p>Загрузить или собрать сейчас, установить позже — удобно для офлайн-машин и для набора проверенных архивов.</p>
+            <div class="table-wrap"><table>
+            <thead><tr><th>Флаг</th><th>Что делает</th></tr></thead>
+            <tbody>
+            <tr><td><code>-B</code>, <code>--buildpkgonly</code></td><td>Только архивы, без установки: официальные → в <code>CacheDir</code>; AUR/ABS/локальные → собираются</td></tr>
+            <tr><td><code>-f</code>, <code>--fetchonly</code></td><td>Только загрузка, всё дерево зависимостей: официальные → архивы в <code>CacheDir</code>; AUR/ABS → clone + источники, проверенные в песочнице (<code>makepkg --verifysource</code>, в <code>SRCDEST</code>) для пакета и его AUR/ABS-зависимостей; официальные зависимости — архивами. Без сборки и установки</td></tr>
+            <tr><td><code>--outdistfiles &lt;DIR&gt;</code></td><td>С <code>-B</code>/<code>-f</code>: скопировать архивы (с зависимостями) в DIR; AUR/ABS-чекауты линкуются туда</td></tr>
+            <tr><td><code>-O</code>, <code>--nodeps</code></td><td>Пропустить разрешение зависимостей: официальные цели (<code>pacman -Sdd</code>); с <code>--usepkg</code> — один архив (<code>-Udd</code>). AUR/ABS: не реализовано, печатается предупреждение</td></tr>
+            <tr><td><code>-o</code>, <code>--onlydeps</code></td><td>Только зависимости официальных целей (без самих целей), подразумевает <code>-1</code>. AUR/ABS: не реализовано</td></tr>
+            </tbody>
+            </table></div>
+            <pre><code>emerge -B neovim --aur                          # only build the archives
+            emerge -f neovim --aur --outdistfiles ~/ae-out   # only download the whole tree
+            emerge --usepkg ~/ae-out                         # install every archive from the directory
+            emerge --usepkg -O ./foo-1.0-1-x86_64.pkg.tar.zst  # one archive, no dependency check</code></pre>
+            <p><code>-B</code> и <code>-f</code> не используют локальные бинарники из <code>ae-*</code>. Полученное можно развернуть позже: <a href="#usepkg"><code>--usepkg &lt;DIR&gt;</code></a> устанавливает все архивы из каталога одной транзакцией.</p>
+          </div>
+        </section>
+
         <section id="usepkg">
           <h2>--usepkg</h2>
           <div class="lang-block" data-lang-block="en">
             <p><code>emerge --usepkg ./foo-1.0-1-x86_64.pkg.tar.zst</code> installs ready-built package archives — makepkg output or a file repo's <code>.pkg.tar.zst</code>/<code>.zst</code> — with no PKGBUILD in sight. Every archive goes through the same pipeline a sandboxed build produces: it is pinned by hash, unpacked and audited (sensitive paths — libalpm hooks, systemd units, sudoers, udev, <code>ld.so.preload</code>, … — setuid binaries, <code>.INSTALL</code> scripts, path traversal and symlink member names), re-hashed right before the privileged install, and only then handed to libalpm. A <code>bsdtar</code> failure aborts instead of continuing unaudited.</p>
-            <p>Archives land in world as <code>Err/&lt;name&gt;</code> and are marked explicit, so depclean keeps them; <code>-1</code> installs as dependencies instead. Combine with <code>-p</code>/<code>-a</code>; several archives in one run are a single transaction.</p>
+            <p>Archives land in world as <code>local/&lt;name&gt;</code> and are marked explicit, so depclean keeps them; <code>-1</code> installs as dependencies instead. Combine with <code>-p</code>/<code>-a</code>; several archives in one run are a single transaction.</p>
+            <p>A directory works too: <code>emerge --usepkg ~/ae-out</code> installs every archive in it in one transaction (dependencies among them are resolved together), for example the result of <a href="#fetchonly"><code>-f --outdistfiles</code></a>. <code>emerge --usepkg -O &lt;file&gt;</code> installs exactly one archive without a dependency check (<code>pacman -Udd</code>).</p>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
             <p><code>emerge --usepkg ./foo-1.0-1-x86_64.pkg.tar.zst</code> встановлює готові архіви пакунків — результат makepkg або <code>.pkg.tar.zst</code>/<code>.zst</code> з файлового репозиторію — без жодного PKGBUILD. Кожен архів проходить той самий конвеєр, що й продукт пісочної збірки: фіксується хешем, розпаковується й аудитується (чутливі шляхи — хуки libalpm, systemd-юніти, sudoers, udev, <code>ld.so.preload</code>, … — setuid-бінарники, <code>.INSTALL</code>-скрипти, traversal та symlink-імена членів), повторно хешується безпосередньо перед привілейованим встановленням і лише тоді передається libalpm. Збій <code>bsdtar</code> перериває процес замість продовження без аудиту.</p>
-            <p>Архіви потрапляють у world як <code>Err/&lt;назва&gt;</code> і позначаються явними, тож depclean їх лишає; <code>-1</code> встановлює їх як залежності. Поєднується з <code>-p</code>/<code>-a</code>; кілька архівів за один запуск — одна транзакція.</p>
+            <p>Архіви потрапляють у world як <code>local/&lt;назва&gt;</code> і позначаються явними, тож depclean їх лишає; <code>-1</code> встановлює їх як залежності. Поєднується з <code>-p</code>/<code>-a</code>; кілька архівів за один запуск — одна транзакція.</p>
+            <p>Працює й каталог: <code>emerge --usepkg ~/ae-out</code> встановлює всі архіви з нього однією транзакцією (залежності між ними вирішуються разом), наприклад результат <a href="#fetchonly"><code>-f --outdistfiles</code></a>. <code>emerge --usepkg -O &lt;file&gt;</code> встановлює рівно один архів без перевірки залежностей (<code>pacman -Udd</code>).</p>
           </div>
           <div class="lang-block" data-lang-block="ru" hidden>
             <p><code>emerge --usepkg ./foo-1.0-1-x86_64.pkg.tar.zst</code> устанавливает готовые архивы пакетов — результат makepkg или <code>.pkg.tar.zst</code>/<code>.zst</code> из файлового репозитория — без всякого PKGBUILD. Каждый архив проходит тот же конвейер, что и продукт песочной сборки: фиксируется хешем, распаковывается и аудируется (чувствительные пути — хуки libalpm, systemd-юниты, sudoers, udev, <code>ld.so.preload</code>, … — setuid-бинарники, <code>.INSTALL</code>-скрипты, traversal и symlink-имена членов архива), повторно хешируется непосредственно перед привилегированной установкой и только потом передаётся libalpm. Сбой <code>bsdtar</code> прерывает процесс вместо продолжения без аудита.</p>
-            <p>Архивы попадают в world как <code>Err/&lt;имя&gt;</code> и помечаются явными, так что depclean их держит; <code>-1</code> ставит как зависимости. Сочетается с <code>-p</code>/<code>-a</code>; несколько архивов за один запуск — одна транзакция.</p>
+            <p>Архивы попадают в world как <code>local/&lt;имя&gt;</code> и помечаются явными, так что depclean их держит; <code>-1</code> ставит как зависимости. Сочетается с <code>-p</code>/<code>-a</code>; несколько архивов за один запуск — одна транзакция.</p>
+            <p>Работает и каталог: <code>emerge --usepkg ~/ae-out</code> устанавливает все архивы из него одной транзакцией (зависимости между ними решаются вместе), например результат <a href="#fetchonly"><code>-f --outdistfiles</code></a>. <code>emerge --usepkg -O &lt;file&gt;</code> устанавливает ровно один архив без проверки зависимостей (<code>pacman -Udd</code>).</p>
           </div>
         </section>
 
@@ -1936,7 +2075,7 @@ emerge --usepkgbuild ~/src/my-pkg --pkgbuild-view</code></pre>
               <li>On <code>y</code> the PKGBUILD opens in <code>$EDITOR</code> (then <code>$VISUAL</code>, then <code>nano</code>). Save and close to continue building; <code>.SRCINFO</code> is regenerated from your edit, unless you pass <code>--skip-srcinfo-regen</code>.</li>
             </ol>
             <p>If the PKGBUILD cannot be read, you get a warning and the review is skipped for that package. The scanner and the sandbox still apply as usual.</p>
-            <p><code>--usepkgbuild &lt;PATH&gt;</code> builds a local checkout through the same scanner + sandbox pipeline. It is recorded in world as <code>Err/</code> unless <code>-1</code> is given.</p>
+            <p><code>--usepkgbuild &lt;PATH&gt;</code> builds a local checkout through the same scanner + sandbox pipeline. It is recorded in world as <code>local/</code> unless <code>-1</code> is given.</p>
             <p>Note: <code>--scan</code> does not support <code>--abs</code> yet. For ABS, use <code>--pkgbuild-view</code> during a normal install.</p>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
@@ -1956,7 +2095,7 @@ emerge --usepkgbuild ~/src/my-pkg --pkgbuild-view</code></pre>
               <li>Після <code>y</code> PKGBUILD відкривається в <code>$EDITOR</code> (далі <code>$VISUAL</code>, далі <code>nano</code>). Збережіть і закрийте редактор, щоб збірка продовжилась; <code>.SRCINFO</code> перегенерується з вашої правки, якщо не вказано <code>--skip-srcinfo-regen</code>.</li>
             </ol>
             <p>Якщо PKGBUILD не вдається прочитати, ви побачите попередження, а перегляд для цього пакунка пропускається. Сканер і пісочниця працюють як завжди.</p>
-            <p><code>--usepkgbuild &lt;PATH&gt;</code> збирає локальний checkout через той самий конвеєр зі сканером і пісочницею. У world він записується як <code>Err/</code>, якщо не вказано <code>-1</code>.</p>
+            <p><code>--usepkgbuild &lt;PATH&gt;</code> збирає локальний checkout через той самий конвеєр зі сканером і пісочницею. У world він записується як <code>local/</code>, якщо не вказано <code>-1</code>.</p>
             <p>Зверніть увагу: <code>--scan</code> поки не підтримує <code>--abs</code>. Для ABS використовуйте <code>--pkgbuild-view</code> під час звичайного встановлення.</p>
           </div>
 <div class="lang-block" data-lang-block="ru" hidden>
@@ -1979,7 +2118,7 @@ emerge --usepkgbuild ~/src/my-pkg --pkgbuild-view</code></pre>
             <div class="table-wrap"><table>
               <thead><tr><th>Flags</th><th>Result</th></tr></thead>
               <tbody>
-                <tr><td><em>(none)</em></td><td>Asks, then keeps the old file and installs the new one as <code>&lt;file&gt;.aenew</code></td></tr>
+                <tr><td><em>(none)</em></td><td>With <code>-a</code>: asks <code>AE Force: Create .aenew for conflict files?</code> (Enter and end of input mean No); on Yes your file stays and the package’s version is stored as <code>&lt;file&gt;.aenew</code>. Without <code>-a</code>: nothing is moved and the install stops</td></tr>
                 <tr><td><code>--aeforce</code></td><td>Old file moved to <code>&lt;file&gt;.aeforce</code>; the new file takes its place</td></tr>
                 <tr><td><code>--noaefile</code></td><td>Old file stays; the new one is dropped (no <code>.ae*</code> files)</td></tr>
                 <tr><td><code>--aeforce --noaefile</code></td><td>New file replaces the old one; the old one is dropped</td></tr>
@@ -1988,14 +2127,14 @@ emerge --usepkgbuild ~/src/my-pkg --pkgbuild-view</code></pre>
             <pre class="blue"><code>emerge --aelist                # list .aenew / .aeforce / .aepark
 emerge --aeclean new           # remove one kind: new | old | park | all
 emerge --aeclean               # same as: --aeclean all</code></pre>
-            <p><code>.aepark</code> is left by an interrupted install. <code>--aelist</code> finds leftovers beside every file an installed package owns, so nothing has to be remembered between runs; <code>--aeclean</code> asks first (Enter = No).</p>
+            <p><code>.aepark</code> is left by an interrupted install (if the name is taken, a <code>.N</code> suffix is added). Files that an installed package owns are never touched by AE Force. <code>--aelist</code> finds leftovers beside every file an installed package owns, so nothing has to be remembered between runs; <code>--aeclean</code> asks first (Enter = No).</p>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
             <p>Коли пакунок хоче встановити файл, якого не належить жодному пакунку, встановлення блокується. AE Force вирішує, що робити з такими файлами, у дусі Portage <code>CONFIG_PROTECT</code>:</p>
             <div class="table-wrap"><table>
               <thead><tr><th>Прапори</th><th>Результат</th></tr></thead>
               <tbody>
-                <tr><td><em>(без прапорів)</em></td><td>Питає, потім лишає старий файл і ставить новий як <code>&lt;file&gt;.aenew</code></td></tr>
+                <tr><td><em>(без прапорів)</em></td><td>З <code>-a</code>: питає <code>AE Force: Create .aenew for conflict files?</code> (Enter і кінець введення — це Ні); за Так ваш файл лишається, а версія пакунка зберігається як <code>&lt;file&gt;.aenew</code>. Без <code>-a</code>: нічого не переноситься, встановлення зупиняється</td></tr>
                 <tr><td><code>--aeforce</code></td><td>Старий файл переїжджає в <code>&lt;file&gt;.aeforce</code>; новий займає його місце</td></tr>
                 <tr><td><code>--noaefile</code></td><td>Старий файл лишається; новий відкидається (без файлів <code>.ae*</code>)</td></tr>
                 <tr><td><code>--aeforce --noaefile</code></td><td>Новий файл замінює старий; старий відкидається</td></tr>
@@ -2004,14 +2143,14 @@ emerge --aeclean               # same as: --aeclean all</code></pre>
             <pre class="blue"><code>emerge --aelist                # список .aenew / .aeforce / .aepark
 emerge --aeclean new           # видалити один вид: new | old | park | all
 emerge --aeclean               # те саме, що --aeclean all</code></pre>
-            <p><code>.aepark</code> лишається після перерваного встановлення. <code>--aelist</code> шукає залишки поруч із кожним файлом встановленого пакунка, тож нічого не треба пам’ятати між запусками; <code>--aeclean</code> спершу питає (Enter = Ні).</p>
+            <p><code>.aepark</code> лишається після перерваного встановлення (якщо ім’я зайняте, додається суфікс <code>.N</code>). Файлів, якими володіє встановлений пакунок, AE Force ніколи не чіпає. <code>--aelist</code> шукає залишки поруч із кожним файлом встановленого пакунка, тож нічого не треба пам’ятати між запусками; <code>--aeclean</code> спершу питає (Enter = Ні).</p>
           </div>
           <div class="lang-block" data-lang-block="ru" hidden>
             <p>Когда пакет хочет установить файл, который не принадлежит ни одному пакету, установка блокируется. AE Force решает, что делать с такими файлами, в духе Portage <code>CONFIG_PROTECT</code>:</p>
             <div class="table-wrap"><table>
               <thead><tr><th>Флаги</th><th>Результат</th></tr></thead>
               <tbody>
-                <tr><td><em>(без флагов)</em></td><td>Спрашивает, затем оставляет старый файл и ставит новый как <code>&lt;file&gt;.aenew</code></td></tr>
+                <tr><td><em>(без флагов)</em></td><td>С <code>-a</code>: спрашивает <code>AE Force: Create .aenew for conflict files?</code> (Enter и конец ввода — это Нет); при Да ваш файл остаётся, а версия пакета сохраняется как <code>&lt;file&gt;.aenew</code>. Без <code>-a</code>: ничего не переносится, установка останавливается</td></tr>
                 <tr><td><code>--aeforce</code></td><td>Старый файл уходит в <code>&lt;file&gt;.aeforce</code>; новый занимает его место</td></tr>
                 <tr><td><code>--noaefile</code></td><td>Старый файл остаётся; новый отбрасывается (без файлов <code>.ae*</code>)</td></tr>
                 <tr><td><code>--aeforce --noaefile</code></td><td>Новый файл заменяет старый; старый отбрасывается</td></tr>
@@ -2020,7 +2159,7 @@ emerge --aeclean               # те саме, що --aeclean all</code></pre>
             <pre class="blue"><code>emerge --aelist                # список .aenew / .aeforce / .aepark
 emerge --aeclean new           # удалить один вид: new | old | park | all
 emerge --aeclean               # то же, что --aeclean all</code></pre>
-            <p><code>.aepark</code> остаётся после прерванной установки. <code>--aelist</code> ищет остатки рядом с каждым файлом установленного пакета, так что ничего не нужно помнить между запусками; <code>--aeclean</code> сначала спрашивает (Enter = Нет).</p>
+            <p><code>.aepark</code> остаётся после прерванной установки (если имя занято, добавляется суффикс <code>.N</code>). Файлы, которыми владеет установленный пакет, AE Force никогда не трогает. <code>--aelist</code> ищет остатки рядом с каждым файлом установленного пакета, так что ничего не нужно помнить между запусками; <code>--aeclean</code> сначала спрашивает (Enter = Нет).</p>
           </div>
         </section>
 
@@ -2046,7 +2185,7 @@ SigLevel = Never
 Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
             <ul>
               <li>You get: <code>pacman -Qm</code> no longer lists them, <code>pacman -Si ae-aur/&lt;pkg&gt;</code> works, <code>-S</code>/<code>-Su</code> can reinstall from the audited copy. On a name clash the first repo wins, so keep <code>ae-*</code> last. <code>SigLevel = Never</code> is deliberate: the packages were audited and sha256-pinned by emerge and the directories are root-owned.</li>
-              <li><strong>Reuse:</strong> a bare AUR install whose version is already in <code>ae-aur</code> and equals the AUR's is installed from there — no clone, no build. <code>--edit</code>/<code>--pkgbuild-view</code> force a rebuild; <code>-B</code>/<code>-F</code> never use local binaries.</li>
+              <li><strong>Reuse:</strong> a bare AUR install whose version is already in <code>ae-aur</code> and equals the AUR's is installed from there — no clone, no build. <code>--edit</code>/<code>--pkgbuild-view</code> force a rebuild; <code>-B</code>/<code>-f</code> never use local binaries.</li>
               <li><strong>Cleanup:</strong> <code>-C</code>, <code>-c</code>, <code>--prune</code> also drop what they removed from <code>ae-*</code>; <code>emerge --localrepo-clean</code> drops entries that are no longer installed (<code>-p</code> lists, <code>-a</code> asks).</li>
               <li><strong>Empty dbs</strong> are created by the package hook, <code>emerge --sync</code> and the first publish, so <code>pacman -Sy</code> never trips over an empty <code>file://</code> server. A failed publish is a warning, never a failed merge.</li>
             </ul>
@@ -2071,7 +2210,7 @@ SigLevel = Never
 Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
             <ul>
               <li>Результат: <code>pacman -Qm</code> їх більше не показує, працює <code>pacman -Si ae-aur/&lt;pkg&gt;</code>, <code>-S</code>/<code>-Su</code> можуть перевстановити з перевіреної копії. За збігу імен перемагає перший репозиторій, тож тримайте <code>ae-*</code> останніми. <code>SigLevel = Never</code> — навмисно: пакунки перевірені й закріплені sha256 самим emerge, а каталоги належать root.</li>
-              <li><strong>Повторне використання:</strong> звичайне встановлення з AUR, версія якого вже є в <code>ae-aur</code> і збігається з AUR, ставиться звідти — без clone і збірки. <code>--edit</code>/<code>--pkgbuild-view</code> примусово перезбирають; <code>-B</code>/<code>-F</code> локальні бінарники не використовують.</li>
+              <li><strong>Повторне використання:</strong> звичайне встановлення з AUR, версія якого вже є в <code>ae-aur</code> і збігається з AUR, ставиться звідти — без clone і збірки. <code>--edit</code>/<code>--pkgbuild-view</code> примусово перезбирають; <code>-B</code>/<code>-f</code> локальні бінарники не використовують.</li>
               <li><strong>Прибирання:</strong> <code>-C</code>, <code>-c</code>, <code>--prune</code> заодно прибирають видалене з <code>ae-*</code>; <code>emerge --localrepo-clean</code> прибирає записи, яких уже немає в системі (<code>-p</code> показує, <code>-a</code> питає).</li>
               <li><strong>Порожні бази</strong> створюються хуком пакунка, <code>emerge --sync</code> і першою публікацією, тож <code>pacman -Sy</code> не спотикається об порожній <code>file://</code>-сервер. Збій публікації — попередження, а не провал merge.</li>
             </ul>
@@ -2096,7 +2235,7 @@ SigLevel = Never
 Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
             <ul>
               <li>Результат: <code>pacman -Qm</code> их больше не показывает, работает <code>pacman -Si ae-aur/&lt;pkg&gt;</code>, <code>-S</code>/<code>-Su</code> могут переустановить из проверенной копии. При совпадении имён побеждает первый репозиторий, так что держите <code>ae-*</code> последними. <code>SigLevel = Never</code> — намеренно: пакеты проверены и закреплены sha256 самим emerge, а каталоги принадлежат root.</li>
-              <li><strong>Повторное использование:</strong> обычная установка из AUR, версия которой уже есть в <code>ae-aur</code> и совпадает с AUR, ставится оттуда — без clone и сборки. <code>--edit</code>/<code>--pkgbuild-view</code> принудительно пересобирают; <code>-B</code>/<code>-F</code> локальные бинарники не используют.</li>
+              <li><strong>Повторное использование:</strong> обычная установка из AUR, версия которой уже есть в <code>ae-aur</code> и совпадает с AUR, ставится оттуда — без clone и сборки. <code>--edit</code>/<code>--pkgbuild-view</code> принудительно пересобирают; <code>-B</code>/<code>-f</code> локальные бинарники не используют.</li>
               <li><strong>Уборка:</strong> <code>-C</code>, <code>-c</code>, <code>--prune</code> заодно убирают удалённое из <code>ae-*</code>; <code>emerge --localrepo-clean</code> убирает записи, которых уже нет в системе (<code>-p</code> показывает, <code>-a</code> спрашивает).</li>
               <li><strong>Пустые базы</strong> создаёт хук пакета, <code>emerge --sync</code> и первая публикация, так что <code>pacman -Sy</code> не спотыкается о пустой <code>file://</code>-сервер. Сбой публикации — предупреждение, а не провал merge.</li>
             </ul>
@@ -2106,11 +2245,11 @@ Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
         <section id="hooks">
           <h2>ALPM hooks</h2>
           <div class="lang-block" data-lang-block="en">
-            <p>libalpm runs every matching <code>*.hook</code> during install, remove, <code>-U</code> and <code>-Su</code> — the same mechanism as pacman (depmod, DKMS, dracut/mkinitcpio, <code>grub-mkconfig</code>, fontconfig/icon caches, …). Hook output appears live between the <code>&gt;&gt;&gt;</code> lines.</p>
+            <p>libalpm runs every matching <code>*.hook</code> during install, remove, <code>-U</code> and <code>-Su</code> — the same mechanism as pacman (depmod, DKMS, dracut/mkinitcpio, <code>grub-mkconfig</code>, fontconfig/icon caches, …). Only progress lines appear between the <code>&gt;&gt;&gt;</code> lines; hook and install-script output is not shown, but a failure is: the hook or script is named with its last output lines, libalpm warnings come as <code>&gt;&gt;&gt; Warning:</code> lines, and the ones that failed are listed once more at the end.</p>
             <pre><code>/usr/share/libalpm/hooks/    # package-shipped hooks
 /etc/pacman.d/hooks/         # admin hooks (HookDir in pacman.conf)
 /etc/portage/hooks/          # aura-emerge user hooks, same format</code></pre>
-            <p>Earlier directories win on name collisions. Hook files follow <code>alpm-hooks(5)</code>.</p>
+            <p>All three are always registered, even without <code>HookDir</code> in <code>pacman.conf</code>. On a name clash the earlier directory wins (a hook in <code>/etc/pacman.d/hooks/</code> overrides the packaged one of the same name, as in pacman). Hook files follow <code>alpm-hooks(5)</code>.</p>
             <pre class="term term-blue"><code><span class="t-ok">&gt;&gt;&gt;</span> Running pre-transaction hooks...
 <span class="t-ok">&gt;&gt;&gt;</span> (1 of 2) Removing initramfs with dracut
 <span class="t-ok">&gt;&gt;&gt;</span> (2 of 2) Remove DKMS modules
@@ -2121,11 +2260,11 @@ Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
 <span class="t-ok">&gt;&gt;&gt;</span> (4 of 4) Updating initramfs with dracut</code></pre>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
-            <p>libalpm виконує кожен відповідний <code>*.hook</code> під час встановлення, видалення, <code>-U</code> і <code>-Su</code> — той самий механізм, що в pacman (depmod, DKMS, dracut/mkinitcpio, <code>grub-mkconfig</code>, кеші fontconfig/іконок, …). Вивід хуків з’являється наживо між рядками <code>&gt;&gt;&gt;</code>.</p>
+            <p>libalpm виконує кожен відповідний <code>*.hook</code> під час встановлення, видалення, <code>-U</code> і <code>-Su</code> — той самий механізм, що в pacman (depmod, DKMS, dracut/mkinitcpio, <code>grub-mkconfig</code>, кеші fontconfig/іконок, …). Між рядками <code>&gt;&gt;&gt;</code> показується лише прогрес; вивід хуків і install-скриптів приховано, але збій видно: хук або скрипт називається з останніми рядками виводу, попередження libalpm приходять рядками <code>&gt;&gt;&gt; Warning:</code>, а ті, що завершилися помилкою, ще раз перелічуються наприкінці.</p>
             <pre><code>/usr/share/libalpm/hooks/    # хуки з пакунків
 /etc/pacman.d/hooks/         # адмінські хуки (HookDir у pacman.conf)
 /etc/portage/hooks/          # користувацькі хуки aura-emerge, той самий формат</code></pre>
-            <p>Раніші каталоги мають пріоритет за збігу імен. Формат файлів — <code>alpm-hooks(5)</code>.</p>
+            <p>Усі три завжди зареєстровані, навіть без <code>HookDir</code> у <code>pacman.conf</code>. За збігу імен перемагає раніший каталог (хук у <code>/etc/pacman.d/hooks/</code> перекриває пакетний з тією ж назвою, як у pacman). Формат файлів — <code>alpm-hooks(5)</code>.</p>
             <pre class="term term-blue"><code><span class="t-ok">&gt;&gt;&gt;</span> Running pre-transaction hooks...
 <span class="t-ok">&gt;&gt;&gt;</span> (1 of 2) Removing initramfs with dracut
 <span class="t-ok">&gt;&gt;&gt;</span> (2 of 2) Remove DKMS modules
@@ -2136,11 +2275,11 @@ Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
 <span class="t-ok">&gt;&gt;&gt;</span> (4 of 4) Updating initramfs with dracut</code></pre>
           </div>
           <div class="lang-block" data-lang-block="ru" hidden>
-            <p>libalpm выполняет каждый подходящий <code>*.hook</code> при установке, удалении, <code>-U</code> и <code>-Su</code> — тот же механизм, что в pacman (depmod, DKMS, dracut/mkinitcpio, <code>grub-mkconfig</code>, кэши fontconfig/иконок, …). Вывод хуков появляется вживую между строками <code>&gt;&gt;&gt;</code>.</p>
+            <p>libalpm выполняет каждый подходящий <code>*.hook</code> при установке, удалении, <code>-U</code> и <code>-Su</code> — тот же механизм, что в pacman (depmod, DKMS, dracut/mkinitcpio, <code>grub-mkconfig</code>, кэши fontconfig/иконок, …). Между строками <code>&gt;&gt;&gt;</code> показывается только прогресс; вывод хуков и install-скриптов скрыт, но сбой виден: хук или скрипт называется с последними строками вывода, предупреждения libalpm приходят строками <code>&gt;&gt;&gt; Warning:</code>, а завершившиеся ошибкой ещё раз перечисляются в конце.</p>
             <pre><code>/usr/share/libalpm/hooks/    # хуки из пакетов
 /etc/pacman.d/hooks/         # админские хуки (HookDir в pacman.conf)
 /etc/portage/hooks/          # пользовательские хуки aura-emerge, тот же формат</code></pre>
-            <p>Более ранние каталоги побеждают при совпадении имён. Формат файлов — <code>alpm-hooks(5)</code>.</p>
+            <p>Все три всегда зарегистрированы, даже без <code>HookDir</code> в <code>pacman.conf</code>. При совпадении имён побеждает более ранний каталог (хук в <code>/etc/pacman.d/hooks/</code> перекрывает пакетный с тем же именем, как в pacman). Формат файлов — <code>alpm-hooks(5)</code>.</p>
             <pre class="term term-blue"><code><span class="t-ok">&gt;&gt;&gt;</span> Running pre-transaction hooks...
 <span class="t-ok">&gt;&gt;&gt;</span> (1 of 2) Removing initramfs with dracut
 <span class="t-ok">&gt;&gt;&gt;</span> (2 of 2) Remove DKMS modules
@@ -2161,7 +2300,7 @@ Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
           <h2>Devel upstream check</h2>
           <div class="lang-block" data-lang-block="en">
             <p>The version on an AUR page for <code>-git</code>/<code>-hg</code>/<code>-svn</code>/<code>-bzr</code> packages often lags the real upstream, so a plain version comparison never sees new commits. <code>--devel</code> (with <code>-u</code>) and <code>--check-devel</code> (report only, no sudo needed) ask the upstream directly.</p>
-            <pre><code>emerge -u --devel
+            <pre><code>emerge -u @world --devel
 emerge --check-devel</code></pre>
             <h3>How it works</h3>
             <ul>
@@ -2173,14 +2312,14 @@ emerge --check-devel</code></pre>
             <p>The last upstream commit seen for each package is kept in <code>~/.cache/aura-emerge/devel.state</code>. A package checked for the first time is recorded but never counted as moved, so the first <code>--check-devel</code> normally reports nothing. Later runs compare against that baseline.</p>
             <h3>Result</h3>
             <ul>
-              <li>Packages whose upstream moved are listed as <code>U</code> entries. With <code>-u --devel</code> they join the upgrade as <code>devel (upstream moved)</code>; packages already upgraded by version are not checked twice.</li>
+              <li>Packages whose upstream moved are listed as <code>U</code> entries. With <code>-u @world --devel</code> they join the upgrade as <code>devel (upstream moved)</code>; packages already upgraded by version are not checked twice.</li>
               <li>“Can't tell” is never treated as “out of date”: a missing <code>git+</code> source, a failed fetch or a non-git VCS lands in the “could not determine” note.</li>
               <li><code>--exclude</code> and <a href="#mask">package.mask</a> hold a package back at its installed version.</li>
             </ul>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
             <p>Версія на сторінці AUR для пакунків <code>-git</code>/<code>-hg</code>/<code>-svn</code>/<code>-bzr</code> часто відстає від справжнього upstream, тож звичайне порівняння версій ніколи не бачить нових комітів. <code>--devel</code> (разом з <code>-u</code>) і <code>--check-devel</code> (лише звіт, sudo не потрібен) питають upstream напряму.</p>
-            <pre><code>emerge -u --devel
+            <pre><code>emerge -u @world --devel
 emerge --check-devel</code></pre>
             <h3>Як це працює</h3>
             <ul>
@@ -2192,15 +2331,15 @@ emerge --check-devel</code></pre>
             <p>Останній побачений коміт upstream для кожного пакунка зберігається в <code>~/.cache/aura-emerge/devel.state</code>. Пакунок, який перевіряється вперше, записується, але ніколи не вважається зміненим, тож перший <code>--check-devel</code> зазвичай нічого не показує. Наступні запуски порівнюють із цією відправною точкою.</p>
             <h3>Результат</h3>
             <ul>
-              <li>Пакунки, чий upstream зрушив, виводяться як записи <code>U</code>. З <code>-u --devel</code> вони додаються до оновлення як <code>devel (upstream moved)</code>; пакунки, які й так оновлюються за версією, вдруге не перевіряються.</li>
+              <li>Пакунки, чий upstream зрушив, виводяться як записи <code>U</code>. З <code>-u @world --devel</code> вони додаються до оновлення як <code>devel (upstream moved)</code>; пакунки, які й так оновлюються за версією, вдруге не перевіряються.</li>
               <li>«Не вдалося визначити» ніколи не трактується як «застаріло»: відсутнє джерело <code>git+</code>, невдале завантаження чи не-git VCS потрапляють у примітку «could not determine».</li>
               <li><code>--exclude</code> і <a href="#mask">package.mask</a> утримують пакунок на встановленій версії.</li>
             </ul>
           </div>
 <div class="lang-block" data-lang-block="ru" hidden>
             <p>Версия на странице AUR для пакетов <code>-git</code>/<code>-hg</code>/<code>-svn</code>/<code>-bzr</code> часто отстаёт от реального upstream, поэтому обычный <code>-u</code> часто пропускает изменения в devel-пакетах.</p>
-            <p><code>-u --devel</code> (обновление) и <code>--check-devel</code> (только отчёт) это исправляют: для каждого установленного devel-пакета читается URL источника <code>git+</code> из PKGBUILD, выполняется <code>git ls-remote</code> (клон не нужен) и сравнивается с хешем, виденным в прошлый раз (<code>~/.cache/aura-emerge/devel.state</code>). Пока только git; <code>-hg</code>/<code>-svn</code>/<code>-bzr</code> попадают в «could not determine», а не молча пропускаются.</p>
-            <pre><code>emerge -u --devel        # обновление + пересборка devel, чей upstream ушёл
+            <p><code>-u @world --devel</code> (обновление) и <code>--check-devel</code> (только отчёт) это исправляют: для каждого установленного devel-пакета читается URL источника <code>git+</code> из PKGBUILD, выполняется <code>git ls-remote</code> (клон не нужен) и сравнивается с хешем, виденным в прошлый раз (<code>~/.cache/aura-emerge/devel.state</code>). Пока только git; <code>-hg</code>/<code>-svn</code>/<code>-bzr</code> попадают в «could not determine», а не молча пропускаются.</p>
+            <pre><code>emerge -u @world --devel        # обновление + пересборка devel, чей upstream ушёл
 emerge --check-devel     # только отчёт</code></pre>
             <p>Первый прогон обычно только фиксирует базовую точку; следующие сравнивают с ней. <code>--exclude</code> и <a href="#mask">package.mask</a> удерживают пакет на установленной версии.</p>
           </div>
@@ -2283,6 +2422,40 @@ emerge --revdep-rebuild -p</code></pre>
           <span class="lang-block" data-lang-block="en">Security</span><span class="lang-block" data-lang-block="ua" hidden>Безпека</span>
 <span class="lang-block" data-lang-block="ru" hidden>Безопасность</span>
         </div>
+
+        <section id="privileges">
+          <h2>Privileges: the root helper</h2>
+          <div class="lang-block" data-lang-block="en">
+            <p>The frontend never runs as root. If started as root (<code>sudo emerge …</code>, <code>doas</code>, <code>pkexec</code>, <code>su -</code>), it first starts the root helper, then permanently drops privileges to the invoking user (taken from <code>AE_USER</code>, <code>SUDO_UID</code>, <code>DOAS_USER</code>, <code>PKEXEC_UID</code> or the audit login uid; if none is found, it stops). Started as a regular user, the helper is launched through <code>sudo</code> on first need (<code>--sudoloop</code> keeps the timestamp warm, refreshed every 60 s). The resolver, AUR/ABS builds, the sandbox and all caches run unprivileged; all libalpm work (install/remove/sync/upgrade/<code>-U</code>, signature checks) goes through the helper (<code>--ae-service</code>), which validates every request and enforces <code>package.mask</code> itself (<code>helper refused: … masked by …</code>).</p>
+            <h3>Helper start conditions</h3>
+            <ul>
+            <li>the binary is owned by root and not group/world-writable (<code>install -m755 -o root -g root</code>);</li>
+            <li>uid = 0, stdin/stdout are pipes (not a TTY);</li>
+            <li>the parent process is alive and is the installed <code>/usr/bin/emerge</code> (directly or through sudo/doas/pkexec).</li>
+            </ul>
+            <p>The helper copies files only if they belong to root or to the invoking user, and <code>--outdistfiles</code> is written with that user’s identity, never with a chown. File conflicts on <code>-Su</code> / <code>-U</code> are resolved through <a href="#aeforce">AE Force</a> instead of breaking the whole upgrade.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ua" hidden>
+            <p>Фронтенд ніколи не працює від root. Якщо запущено від root (<code>sudo emerge …</code>, <code>doas</code>, <code>pkexec</code>, <code>su -</code>), він спершу стартує root-хелпер, а потім назавжди скидає привілеї до користувача, що викликав (береться з <code>AE_USER</code>, <code>SUDO_UID</code>, <code>DOAS_USER</code>, <code>PKEXEC_UID</code> або audit login uid; якщо нічого не знайдено — зупиняється). Запущений звичайним користувачем, хелпер стартує через <code>sudo</code> за першої потреби (<code>--sudoloop</code> тримає timestamp теплим, оновлюючи кожні 60 с). Резолвер, збірки AUR/ABS, пісочниця та всі кеші працюють без привілеїв; уся робота libalpm (встановлення/видалення/sync/оновлення/<code>-U</code>, перевірка підписів) іде через хелпер (<code>--ae-service</code>), який перевіряє кожен запит і сам застосовує <code>package.mask</code> (<code>helper refused: … masked by …</code>).</p>
+            <h3>Умови запуску хелпера</h3>
+            <ul>
+            <li>бінарник належить root і не доступний на запис групі/всім (<code>install -m755 -o root -g root</code>);</li>
+            <li>uid = 0, stdin/stdout — канали (не TTY);</li>
+            <li>батьківський процес живий і є встановленим <code>/usr/bin/emerge</code> (напряму або через sudo/doas/pkexec).</li>
+            </ul>
+            <p>Хелпер копіює файли лише якщо вони належать root або користувачу, що викликав, а <code>--outdistfiles</code> пишеться від імені цього користувача, ніколи через chown. Конфлікти файлів на <code>-Su</code> / <code>-U</code> вирішуються через <a href="#aeforce">AE Force</a>, а не ламають усе оновлення.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ru" hidden>
+            <p>Фронтенд никогда не работает от root. Если запущен от root (<code>sudo emerge …</code>, <code>doas</code>, <code>pkexec</code>, <code>su -</code>), он сначала стартует root-хелпер, затем навсегда сбрасывает привилегии до вызвавшего пользователя (берётся из <code>AE_USER</code>, <code>SUDO_UID</code>, <code>DOAS_USER</code>, <code>PKEXEC_UID</code> или audit login uid; если ничего не найдено — останавливается). Запущенный обычным пользователем, хелпер стартует через <code>sudo</code> при первой необходимости (<code>--sudoloop</code> держит timestamp тёплым, обновляя каждые 60 с). Резолвер, сборки AUR/ABS, песочница и все кэши работают без привилегий; вся работа libalpm (установка/удаление/sync/обновление/<code>-U</code>, проверка подписей) идёт через хелпер (<code>--ae-service</code>), который проверяет каждый запрос и сам применяет <code>package.mask</code> (<code>helper refused: … masked by …</code>).</p>
+            <h3>Условия запуска хелпера</h3>
+            <ul>
+            <li>бинарник принадлежит root и не доступен на запись группе/всем (<code>install -m755 -o root -g root</code>);</li>
+            <li>uid = 0, stdin/stdout — каналы (не TTY);</li>
+            <li>родительский процесс жив и является установленным <code>/usr/bin/emerge</code> (напрямую или через sudo/doas/pkexec).</li>
+            </ul>
+            <p>Хелпер копирует файлы, только если они принадлежат root или вызвавшему пользователю, а <code>--outdistfiles</code> пишется от имени этого пользователя, никогда через chown. Конфликты файлов на <code>-Su</code> / <code>-U</code> решаются через <a href="#aeforce">AE Force</a>, а не ломают всё обновление.</p>
+          </div>
+        </section>
 
         <section id="scanner">
           <h2 class="sec-red" data-i18n="section_scanner">Security: PKGBUILD scanner</h2>
@@ -2382,7 +2555,7 @@ emerge --revdep-rebuild -p</code></pre>
               <span data-i18n="not_hard_block_body">Findings are reported with file/line and a cgit link. You get Continue anyway? [y/N] — the decision stays with you.</span>
             </div>
             <h3>Support files</h3>
-            <p>Next to the PKGBUILD the scanner also reads a <code>Makefile</code> (<code>Makefile</code> / <code>makefile</code> / <code>GNUmakefile</code>) and shell scripts the build refers to (<code>bash foo.sh</code>, <code>./install.sh</code>, …). Scripts get the full PKGBUILD-grade scan; Makefiles get a line-only scan, since make syntax has no bash AST. Findings name the file and line, like the PKGBUILD ones.</p>
+            <p>When the checkout is on disk (a build, or <code>--usepkgbuild &lt;PATH&gt; --scan</code>), the scanner also reads what sits next to the PKGBUILD. The <code>Makefile</code> (<code>Makefile</code> / <code>makefile</code> / <code>GNUmakefile</code>) and shell scripts the build refers to (<code>*.sh</code>, <code>*.bash</code>, <code>*.zsh</code>, <code>*.fish</code>) are checked line by line: <code>curl|sh</code>, base64/hex in shell, bare IPs and the rest of the shell IOCs. <strong>Patches</strong> (<code>*.patch</code>, <code>*.diff</code>, <code>*.dpatch</code>, <code>*.pch</code>, or content that looks like a unified/git diff) are checked by their headers and added lines: paths outside the source tree (absolute, <code>..</code>, <code>.git</code>), symlink creation, binary hunks, overly long added lines, network calls in build/script targets, and the same shell IOCs. Findings name the file and line, like the PKGBUILD ones. <code>--scan &lt;pkg&gt; --aur</code> sees only what cgit serves (<code>PKGBUILD</code> and <code>.install</code>).</p>
             <h3>Audit only</h3>
             <pre class="red"><code>emerge --scan neovim-git --aur
 emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
@@ -2485,7 +2658,7 @@ emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
               <span data-i18n="not_hard_block_body">Findings are reported with file/line and a cgit link. You get Continue anyway? [y/N] — the decision stays with you.</span>
             </div>
             <h3>Допоміжні файли</h3>
-            <p>Поруч із PKGBUILD сканер читає й <code>Makefile</code> (<code>Makefile</code> / <code>makefile</code> / <code>GNUmakefile</code>) та shell-скрипти, на які посилається збірка (<code>bash foo.sh</code>, <code>./install.sh</code>, …). Скрипти скануються так само ретельно, як PKGBUILD; Makefile — лише по рядках, бо в синтаксису make немає bash AST. Знахідки вказують файл і рядок, як і для PKGBUILD.</p>
+            <p>Коли чекаут лежить на диску (збірка або <code>--usepkgbuild &lt;PATH&gt; --scan</code>), сканер читає й те, що лежить поруч із PKGBUILD. <code>Makefile</code> (<code>Makefile</code> / <code>makefile</code> / <code>GNUmakefile</code>) і shell-скрипти, на які посилається збірка (<code>*.sh</code>, <code>*.bash</code>, <code>*.zsh</code>, <code>*.fish</code>), перевіряються по рядках: <code>curl|sh</code>, base64/hex у shell, «голі» IP та решта shell-IOC. <strong>Патчі</strong> (<code>*.patch</code>, <code>*.diff</code>, <code>*.dpatch</code>, <code>*.pch</code> або вміст, схожий на unified/git diff) перевіряються за заголовками й доданими рядками: шляхи поза деревом джерел (абсолютні, <code>..</code>, <code>.git</code>), створення симлінків, бінарні hunk-и, надто довгі додані рядки, мережеві виклики в цілях збірки/скриптів і ті самі shell-IOC. Знахідки вказують файл і рядок, як і для PKGBUILD. <code>--scan &lt;pkg&gt; --aur</code> бачить лише те, що віддає cgit (<code>PKGBUILD</code> і <code>.install</code>).</p>
             <h3>Лише аудит</h3>
             <pre class="red"><code>emerge --scan neovim-git --aur
 emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
@@ -2588,7 +2761,7 @@ emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
               <span data-i18n="not_hard_block_body">Находки сообщаются с файлом/строкой и ссылкой на cgit. Вы получаете Continue anyway? [y/N] — решение остаётся за вами.</span>
             </div>
             <h3>Вспомогательные файлы</h3>
-            <p>Рядом с PKGBUILD сканер читает и <code>Makefile</code> (<code>Makefile</code> / <code>makefile</code> / <code>GNUmakefile</code>), и shell-скрипты, на которые ссылается сборка (<code>bash foo.sh</code>, <code>./install.sh</code>, …). Скрипты сканируются так же тщательно, как PKGBUILD; Makefile — только построчно, так как у синтаксиса make нет bash AST. Находки указывают файл и строку, как и для PKGBUILD.</p>
+            <p>Когда чекаут лежит на диске (сборка или <code>--usepkgbuild &lt;PATH&gt; --scan</code>), сканер читает и то, что лежит рядом с PKGBUILD. <code>Makefile</code> (<code>Makefile</code> / <code>makefile</code> / <code>GNUmakefile</code>) и shell-скрипты, на которые ссылается сборка (<code>*.sh</code>, <code>*.bash</code>, <code>*.zsh</code>, <code>*.fish</code>), проверяются построчно: <code>curl|sh</code>, base64/hex в shell, «голые» IP и остальные shell-IOC. <strong>Патчи</strong> (<code>*.patch</code>, <code>*.diff</code>, <code>*.dpatch</code>, <code>*.pch</code> или содержимое, похожее на unified/git diff) проверяются по заголовкам и добавленным строкам: пути вне дерева исходников (абсолютные, <code>..</code>, <code>.git</code>), создание симлинков, бинарные hunk-и, слишком длинные добавленные строки, сетевые вызовы в целях сборки/скриптов и те же shell-IOC. Находки указывают файл и строку, как и для PKGBUILD. <code>--scan &lt;pkg&gt; --aur</code> видит только то, что отдаёт cgit (<code>PKGBUILD</code> и <code>.install</code>).</p>
             <h3>Только аудит</h3>
             <pre class="red"><code>emerge --scan neovim-git --aur
 emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
@@ -2607,10 +2780,13 @@ emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
               <li><strong>Writable:</strong> only the build directory. Configured <code>PKGDEST</code>/<code>SRCDEST</code>/<code>SRCPKGDEST</code>/<code>BUILDDIR</code> outside it get their own writable bind and matching env var.</li>
               <li><strong>No real home / session:</strong> empty tmpfs over <code>/home</code> and <code>/run</code> — no SSH keys, secret GPG, browser profile, session D-Bus or agents. Environment is cleared to an allowlist.</li>
               <li><strong>Isolation:</strong> <code>--unshare-all</code>, <code>--new-session</code>, <code>--die-with-parent</code>, capabilities dropped; PKGBUILD and <code>*.install</code> re-bound read-only.</li>
+              <li><strong>Syscalls:</strong> a seccomp denylist (ptrace, kexec, module load/unload, reboot, swapon/swapoff, iopl/ioperm, …); <code>bpf</code>, <code>io_uring</code>, <code>perf_event_open</code>, <code>userfaultfd</code>, the keyring calls and <code>syslog</code> answer EPERM. <code>mount</code>, <code>umount2</code> and <code>pivot_root</code> stay allowed: the fakeroot shim is a nested bwrap that needs them.</li>
               <li><strong>GnuPG:</strong> public-only keyring copy, mounted read-only (signatures verify; no private keys, build cannot plant a key).</li>
             </ul>
             <h3>Network</h3>
             <p>Shared by default. With <code>--unshare-net-build</code> the download phase keeps the network (the declared <code>source=()</code> entries), while <code>build()</code>/<code>check()</code>/<code>package()</code> get none — so a stray <code>cargo build</code> reaching crates.io fails loudly. Loopback stays up for tools that need it; there is still no route outside.</p>
+            <h3>ccache and sccache</h3>
+            <p>With <code>ccache</code> in <code>BUILDENV</code> (or <code>FEATURES="ccache"</code>), or <code>RUSTC_WRAPPER=sccache</code> / <code>SCCACHE_DIR</code> in the environment, a persistent cache is bound into the sandbox, one per source (<code>aur</code>, <code>abs</code>, <code>local</code>) under <code>~/.cache/aura-emerge/compiler-cache/</code>: a hostile PKGBUILD can only poison the cache of builds from the same source. Size and compression variables (<code>CCACHE_MAXSIZE</code>, <code>SCCACHE_CACHE_SIZE</code>, …) are passed through; variables that hold paths are not.</p>
             <h3>Toolchain quirks handled for you</h3>
             <ul>
               <li><strong>rustup:</strong> <code>RUSTUP_HOME</code> is pointed back at the real path (read-only) so <code>cargo</code> still resolves a toolchain, and <code>RUSTUP_TOOLCHAIN</code> is pinned to your installed host default (unless you set one yourself) — rustup never tries to install or sync a channel into the read-only home, so a package pinning another toolchain via <code>rust-toolchain.toml</code> builds with the host default inside the sandbox. <code>CARGO_HOME</code> is <em>not</em> restored (it may hold <code>credentials.toml</code>) — a fresh writable directory inside the build dir is used instead, and dependencies are re-fetched.</li>
@@ -2642,11 +2818,14 @@ emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
               <li><strong>Файлова система:</strong> увесь корінь змонтовано лише для читання; <code>/proc</code> і <code>/dev</code> — нові; <code>/tmp</code> — порожній tmpfs.</li>
               <li><strong>Запис:</strong> лише в каталог збірки. Налаштовані <code>PKGDEST</code>/<code>SRCDEST</code>/<code>SRCPKGDEST</code>/<code>BUILDDIR</code> поза ним отримують власний доступний для запису bind і відповідну змінну середовища.</li>
               <li><strong>Фейковий <code>$HOME</code>:</strong> порожній tmpfs — жодних SSH-ключів, секретного GPG-зв'язку ключів чи профілю браузера. <code>XDG_CONFIG_HOME</code> та <code>XDG_CACHE_HOME</code> скинуто.</li>
-              <li><strong>Ізоляція:</strong> <code>--unshare-all</code>, <code>--new-session</code> (без трюків із TIOCSTI), <code>--die-with-parent</code>, усі capabilities скинуто.</li>
+              <li><strong>Ізоляція:</strong> <code>--unshare-all</code>, <code>--new-session</code> (без трюків із TIOCSTI), <code>--die-with-parent</code>, усі capabilities скинуто; PKGBUILD і <code>*.install</code> перемонтовано лише для читання.</li>
+              <li><strong>Системні виклики:</strong> seccomp denylist (ptrace, kexec, завантаження/вивантаження модулів, reboot, swapon/swapoff, iopl/ioperm, …); <code>bpf</code>, <code>io_uring</code>, <code>perf_event_open</code>, <code>userfaultfd</code>, виклики keyring і <code>syslog</code> відповідають EPERM. <code>mount</code>, <code>umount2</code> і <code>pivot_root</code> лишаються дозволеними: shim fakeroot — це вкладений bwrap, якому вони потрібні.</li>
               <li><strong>GnuPG:</strong> зв'язка ключів, імпортована поза пісочницею, підключається лише для читання: підписи перевіряються, але збірка не може підкинути власний ключ.</li>
             </ul>
             <h3>Мережа</h3>
             <p>За замовчуванням спільна. З <code>--unshare-net-build</code> на етапі завантаження мережа лишається (для оголошених у <code>source=()</code> джерел), а <code>build()</code>/<code>check()</code>/<code>package()</code> працюють без неї — тож випадковий <code>cargo build</code>, що потягнеться до crates.io, впаде з явною помилкою. Loopback залишається доступним для інструментів, яким він потрібен, але маршруту назовні немає.</p>
+            <h3>ccache і sccache</h3>
+            <p>З <code>ccache</code> у <code>BUILDENV</code> (або <code>FEATURES="ccache"</code>), чи з <code>RUSTC_WRAPPER=sccache</code> / <code>SCCACHE_DIR</code> у середовищі, до пісочниці підключається постійний кеш — окремий для кожного джерела (<code>aur</code>, <code>abs</code>, <code>local</code>) у <code>~/.cache/aura-emerge/compiler-cache/</code>: ворожий PKGBUILD може отруїти лише кеш збірок з того ж джерела. Змінні розміру й стиснення (<code>CCACHE_MAXSIZE</code>, <code>SCCACHE_CACHE_SIZE</code>, …) передаються; змінні зі шляхами — ні.</p>
             <h3>Особливості інструментів, які враховано</h3>
             <ul>
               <li><strong>rustup:</strong> <code>RUSTUP_HOME</code> вказує на справжній шлях (read-only), тож <code>cargo</code> знаходить toolchain, а <code>RUSTUP_TOOLCHAIN</code> закріплюється за усталеним toolchain'ом хоста (якщо ви не задали свій) — rustup не намагається встановити чи синхронізувати канал у read-only home, тож пакунок із іншим toolchain у <code>rust-toolchain.toml</code> збирається в пісочниці з хостовим усталеним. <code>CARGO_HOME</code> <em>не</em> відновлюється (там може лежати <code>credentials.toml</code>) — натомість створюється чистий каталог усередині каталогу збірки, а залежності завантажуються заново.</li>
@@ -2679,10 +2858,13 @@ emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
               <li><strong>Запись:</strong> только каталог сборки. Настроенные <code>PKGDEST</code>/<code>SRCDEST</code>/<code>SRCPKGDEST</code>/<code>BUILDDIR</code> вне него получают свой writable bind и соответствующую переменную окружения.</li>
               <li><strong>Без настоящего home / сессии:</strong> пустой tmpfs поверх <code>/home</code> и <code>/run</code> — нет SSH-ключей, секретных GPG, профиля браузера, session D-Bus или агентов. Окружение очищено до allowlist.</li>
               <li><strong>Изоляция:</strong> <code>--unshare-all</code>, <code>--new-session</code>, <code>--die-with-parent</code>, capabilities сброшены; PKGBUILD и <code>*.install</code> перемонтированы только для чтения.</li>
+              <li><strong>Системные вызовы:</strong> seccomp denylist (ptrace, kexec, загрузка/выгрузка модулей, reboot, swapon/swapoff, iopl/ioperm, …); <code>bpf</code>, <code>io_uring</code>, <code>perf_event_open</code>, <code>userfaultfd</code>, вызовы keyring и <code>syslog</code> отвечают EPERM. <code>mount</code>, <code>umount2</code> и <code>pivot_root</code> остаются разрешёнными: shim fakeroot — это вложенный bwrap, которому они нужны.</li>
               <li><strong>GnuPG:</strong> копия связки только с публичными ключами, read-only (подписи проверяются; приватных ключей нет, сборка не может подложить ключ).</li>
             </ul>
             <h3>Сеть</h3>
             <p>По умолчанию общая. С <code>--unshare-net-build</code> фаза загрузки сохраняет сеть (объявленные <code>source=()</code>), а <code>build()</code>/<code>check()</code>/<code>package()</code> остаются без неё — случайный <code>cargo build</code> до crates.io падает явно. Loopback остаётся для инструментов, которым он нужен; маршрута наружу нет.</p>
+            <h3>ccache и sccache</h3>
+            <p>С <code>ccache</code> в <code>BUILDENV</code> (или <code>FEATURES="ccache"</code>), либо с <code>RUSTC_WRAPPER=sccache</code> / <code>SCCACHE_DIR</code> в окружении, в песочницу подключается постоянный кэш — отдельный для каждого источника (<code>aur</code>, <code>abs</code>, <code>local</code>) в <code>~/.cache/aura-emerge/compiler-cache/</code>: враждебный PKGBUILD может отравить только кэш сборок из того же источника. Переменные размера и сжатия (<code>CCACHE_MAXSIZE</code>, <code>SCCACHE_CACHE_SIZE</code>, …) передаются; переменные с путями — нет.</p>
             <h3>Особенности toolchain, обработанные за вас</h3>
             <ul>
               <li><strong>rustup:</strong> <code>RUSTUP_HOME</code> указывает на реальный путь (read-only), чтобы <code>cargo</code> находил toolchain, а <code>RUSTUP_TOOLCHAIN</code> закрепляется за дефолтным установленным toolchain'ом хоста (если вы не задали свой) — rustup не пытается установить/синхронизировать канал в read-only home, поэтому пакет с другим toolchain в <code>rust-toolchain.toml</code> собирается в песочнице с хостовым дефолтом. <code>CARGO_HOME</code> <em>не</em> восстанавливается (там может быть <code>credentials.toml</code>) — вместо этого используется свежий writable каталог внутри build dir, зависимости скачиваются заново.</li>
@@ -2722,9 +2904,9 @@ emerge --usepkgbuild ~/src/my-pkg --scan</code></pre>
             <strong>Undercat037</strong> · GPL-3.0
           </span>
           <span>
-            <a href="https://github.com/Undercat037/aura-emerge" data-i18n="footer_link_repo">Source Project</a>
+            <a href="https://github.com/Undercat037/aura-emerge" target="_blank" rel="noopener" data-i18n="footer_link_repo">Source Project</a>
             ·
-            <a href="https://undercat037.github.io/aura-emerge/" data-i18n="footer_link_pages">Source Pages</a>
+            <a href="https://github.com/Undercat037/undercat037.github.io" target="_blank" rel="noopener" data-i18n="footer_link_pages">Source Pages</a>
           </span>
         </footer>
       </div>

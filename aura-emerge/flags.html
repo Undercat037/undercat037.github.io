@@ -136,9 +136,9 @@
                 </tr>
                 <tr>
                   <td><code>-u</code> / <code>--update</code></td>
-                  <td class="lang-block" data-lang-block="en">Full system upgrade (does not read world)</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Повне оновлення (world не читається)</td>
-<td class="lang-block" data-lang-block="ru" hidden>Полное обновление системы (не читает world)</td>
+                  <td class="lang-block" data-lang-block="en">Upgrade: <code>-u @world</code> is the full system upgrade (does not read world), <code>-u &lt;package&gt;</code> upgrades only the named ones; a bare <code>-u</code> prints the usage</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Оновлення: <code>-u @world</code> — повне оновлення системи (world не читається), <code>-u &lt;пакунок&gt;</code> — лише названі; голий <code>-u</code> друкує довідку</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Обновление: <code>-u @world</code> — полное обновление системы (world не читается), <code>-u &lt;пакет&gt;</code> — только названные; голый <code>-u</code> печатает справку</td>
                 </tr>
                 <tr>
                   <td><code>--devel</code></td>
@@ -196,21 +196,15 @@
                 </tr>
                 <tr>
                   <td><code>--news [N|all]</code></td>
-                  <td class="lang-block" data-lang-block="en">Arch Linux news; <code>N</code> reads one, <code>all</code> marks all read</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Новини Arch; <code>N</code> — прочитати, <code>all</code> — позначити всі</td>
-<td class="lang-block" data-lang-block="ru" hidden>Новости Arch Linux; <code>N</code> — прочитать одну, <code>all</code> — отметить все прочитанными</td>
-                </tr>
-                <tr>
-                  <td><code>--check-news</code></td>
-                  <td class="lang-block" data-lang-block="en">Alias for <code>--news</code></td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Синонім <code>--news</code></td>
-<td class="lang-block" data-lang-block="ru" hidden>Псевдоним для <code>--news</code></td>
+                  <td class="lang-block" data-lang-block="en">Arch Linux news; <code>N</code> reads one, <code>all</code> marks all read; the feed is cached for an hour</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Новини Arch; <code>N</code> — прочитати, <code>all</code> — позначити всі; стрічка кешується на годину</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Новости Arch Linux; <code>N</code> — прочитать одну, <code>all</code> — отметить все прочитанными; лента кэшируется на час</td>
                 </tr>
                 <tr>
                   <td><code>--prune</code></td>
-                  <td class="lang-block" data-lang-block="en">Remove packages not in world</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Видалити пакунки поза world</td>
-<td class="lang-block" data-lang-block="ru" hidden>Удалить пакеты, которых нет в world</td>
+                  <td class="lang-block" data-lang-block="en">Remove packages not in world. Always shows the list and asks (default No), also without <code>-a</code>; refuses when world is empty</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Видалити пакунки поза world. Завжди показує список і питає (типово No), також без <code>-a</code>; відмовляє, якщо world порожній</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Удалить пакеты, которых нет в world. Всегда показывает список и спрашивает (по умолчанию No), также без <code>-a</code>; отказывает, если world пуст</td>
                 </tr>
                 <tr>
                   <td><code>--localrepo-clean</code></td>
@@ -238,9 +232,9 @@
                 </tr>
                 <tr>
                   <td><code>--sync-explicit</code></td>
-                  <td class="lang-block" data-lang-block="en">Mark explicit packages that are not in world, a world <code>@set</code> or <code>package.profile</code> as dependencies (so <code>-c</code> sees them). Alone: runs now (<code>-p</code> lists, <code>-a</code> asks); with an install/upgrade: runs after it succeeds. Allowed in <code>EMERGE_DEFAULT_OPTS</code></td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Позначити явно встановлені пакунки, яких немає у world, <code>@set</code> world чи <code>package.profile</code>, як залежності (щоб <code>-c</code> їх бачив). Окремо: виконується одразу (<code>-p</code> показує, <code>-a</code> питає); з встановленням/оновленням: виконується після його успіху. Дозволено в <code>EMERGE_DEFAULT_OPTS</code></td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Пометить явно установленные пакеты, которых нет в world, <code>@set</code> world или <code>package.profile</code>, как зависимости (чтобы <code>-c</code> их видел). Отдельно: выполняется сразу (<code>-p</code> показывает, <code>-a</code> спрашивает); с установкой/обновлением: выполняется после её успеха. Разрешено в <code>EMERGE_DEFAULT_OPTS</code></td>
+                  <td class="lang-block" data-lang-block="en">Mark explicit packages that are not in world, a world <code>@set</code> or <code>package.profile</code> as dependencies (so <code>-c</code> sees them). Always shows the list and asks, also without <code>-a</code> (<code>-p</code> only lists); refuses when world and <code>package.profile</code> are empty. With an install/upgrade: runs after it succeeds. Not accepted in <code>EMERGE_DEFAULT_OPTS</code> (for the automatic variant use <code>FEATURES="sync-explicit"</code>)</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Позначити явно встановлені пакунки, яких немає у world, <code>@set</code> world чи <code>package.profile</code>, як залежності (щоб <code>-c</code> їх бачив). Завжди показує список і питає, також без <code>-a</code> (<code>-p</code> лише показує); відмовляє, якщо world і <code>package.profile</code> порожні. З встановленням/оновленням: виконується після його успіху. Не приймається в <code>EMERGE_DEFAULT_OPTS</code> (для автоматичного варіанту — <code>FEATURES="sync-explicit"</code>)</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Пометить явно установленные пакеты, которых нет в world, <code>@set</code> world или <code>package.profile</code>, как зависимости (чтобы <code>-c</code> их видел). Всегда показывает список и спрашивает, также без <code>-a</code> (<code>-p</code> только показывает); отказывает, если world и <code>package.profile</code> пусты. С установкой/обновлением: выполняется после её успеха. Не принимается в <code>EMERGE_DEFAULT_OPTS</code> (для автоматического варианта — <code>FEATURES="sync-explicit"</code>)</td>
                 </tr>
                 <tr>
                   <td><code>--revdep-rebuild</code></td>
@@ -279,16 +273,16 @@
 <td class="lang-block" data-lang-block="ru" hidden>Собрать и установить локальный PKGBUILD (сканер + bwrap)</td>
                 </tr>
                 <tr>
-                  <td><code>--usepkg &lt;FILE&gt;…</code></td>
-                  <td class="lang-block" data-lang-block="en">Install built package archives (<code>.pkg.tar.zst</code>, …): pin → tarball audit → sha256 re-check → install; world <code>Err/</code> + explicit unless <code>-1</code></td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Встановити зібрані архіви пакунків (<code>.pkg.tar.zst</code>, …): pin → аудит архіву → повторна перевірка sha256 → встановлення; world <code>Err/</code> + явний, якщо не <code>-1</code></td>
-<td class="lang-block" data-lang-block="ru" hidden>Установить собранные архивы пакетов (<code>.pkg.tar.zst</code>, …): pin → аудит архива → повторная проверка sha256 → установка; world <code>Err/</code> + явный, если не <code>-1</code></td>
+                  <td><code>--usepkg &lt;FILE…|DIR&gt;</code></td>
+                  <td class="lang-block" data-lang-block="en">Install local <code>.pkg.tar.*</code> archives: pin → archive audit → sha256 re-check → helper <code>-U</code>, in one transaction (dependencies among them are resolved together; a directory = every archive in it, e.g. the result of <code>-f --outdistfiles</code>). World: <code>local/</code> + explicit unless <code>-1</code></td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Встановити локальні архіви <code>.pkg.tar.*</code>: pin → аудит архіву → повторна перевірка sha256 → <code>-U</code> через helper, однією транзакцією (залежності між ними вирішуються разом; каталог = усі архіви в ньому, наприклад результат <code>-f --outdistfiles</code>). World: <code>local/</code> + явний, якщо не <code>-1</code></td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Установить локальные архивы <code>.pkg.tar.*</code>: pin → аудит архива → повторная проверка sha256 → <code>-U</code> через helper, одной транзакцией (зависимости между ними решаются вместе; каталог = все архивы в нём, например результат <code>-f --outdistfiles</code>). World: <code>local/</code> + явный, если не <code>-1</code></td>
                 </tr>
                 <tr>
                   <td><code>--scan</code></td>
-                  <td class="lang-block" data-lang-block="en">Audit-only PKGBUILD/.install scan (AUR or <code>--usepkgbuild</code>); non-zero on findings</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Лише аудит PKGBUILD/.install; ненульовий код при знахідках</td>
-<td class="lang-block" data-lang-block="ru" hidden>Только аудит PKGBUILD/.install (AUR или <code>--usepkgbuild</code>); ненулевой код при находках</td>
+                  <td class="lang-block" data-lang-block="en">Audit-only PKGBUILD/<code>.install</code> scan (AUR or <code>--usepkgbuild</code>), no build/install; non-zero exit on findings; not yet available for <code>--abs</code></td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Лише аудит PKGBUILD/<code>.install</code> (AUR або <code>--usepkgbuild</code>), без збірки/встановлення; ненульовий код при знахідках; для <code>--abs</code> поки недоступно</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Только аудит PKGBUILD/<code>.install</code> (AUR или <code>--usepkgbuild</code>), без сборки/установки; ненулевой код при находках; для <code>--abs</code> пока недоступно</td>
                 </tr>
                 <tr>
                   <td><code>--clean-source-cache</code></td>
@@ -372,22 +366,34 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><code>-B / --buildpkgonly (-w / --getpkg)</code></td>
-                  <td class="lang-block" data-lang-block="en">Archives only, no install (official → CacheDir; AUR/ABS/local → build)</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Лише архіви, без встановлення (офіційні → CacheDir; AUR/ABS/локальні → збірка)</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Только архивы, без установки (официальные → CacheDir; AUR/ABS/локальные → сборка)</td>
+                  <td><code>-B / --buildpkgonly</code></td>
+                  <td class="lang-block" data-lang-block="en">Archives only, no install (official → <code>CacheDir</code>; AUR/ABS/local → build). Does not use local binaries from <code>ae-*</code></td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Лише архіви, без встановлення (офіційні → <code>CacheDir</code>; AUR/ABS/локальні → збірка). Не використовує локальні бінарники з <code>ae-*</code></td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Только архивы, без установки (официальные → <code>CacheDir</code>; AUR/ABS/локальные → сборка). Не использует локальные бинарники из <code>ae-*</code></td>
                 </tr>
                 <tr>
-                  <td><code>-F / --fetch-all-uri (-f)</code></td>
-                  <td class="lang-block" data-lang-block="en">Fetch only: official → archive; AUR/ABS → clone (no build/install)</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Лише завантаження: офіційні → архів; AUR/ABS → clone (без збірки)</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Только загрузка: официальные → архив; AUR/ABS → clone (без сборки)</td>
+                  <td><code>-f / --fetchonly</code></td>
+                  <td class="lang-block" data-lang-block="en">Download only, the whole dependency tree: official → archives in <code>CacheDir</code>; AUR/ABS → clone + sources verified in the sandbox (<code>makepkg --verifysource</code>, into <code>SRCDEST</code>) for the package and its AUR/ABS dependencies, official dependencies as archives. No build, no install</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Лише завантаження, усе дерево залежностей: офіційні → архіви в <code>CacheDir</code>; AUR/ABS → clone + джерела, перевірені в пісочниці (<code>makepkg --verifysource</code>, у <code>SRCDEST</code>) для пакунка та його AUR/ABS-залежностей, офіційні залежності — архівами. Без збірки і встановлення</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Только загрузка, всё дерево зависимостей: официальные → архивы в <code>CacheDir</code>; AUR/ABS → clone + источники, проверенные в песочнице (<code>makepkg --verifysource</code>, в <code>SRCDEST</code>) для пакета и его AUR/ABS-зависимостей, официальные зависимости — архивами. Без сборки и установки</td>
                 </tr>
                 <tr>
                   <td><code>--outdistfiles &lt;DIR&gt;</code></td>
-                  <td class="lang-block" data-lang-block="en">With <code>-B</code>/<code>-F</code>: copy archives into DIR</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>З <code>-B</code>/<code>-F</code>: скопіювати архіви в DIR</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>С <code>-B</code>/<code>-F</code>: скопировать архивы в DIR</td>
+                  <td class="lang-block" data-lang-block="en">With <code>-B</code>/<code>-f</code>: copy the archives (with dependencies) into DIR; AUR/ABS checkouts are linked there. Deploy later with <code>--usepkg &lt;DIR&gt;</code></td>
+                  <td class="lang-block" data-lang-block="ua" hidden>З <code>-B</code>/<code>-f</code>: скопіювати архіви (із залежностями) в DIR; AUR/ABS-чекаути лінкуються туди. Розгорнути пізніше можна через <code>--usepkg &lt;DIR&gt;</code></td>
+                  <td class="lang-block" data-lang-block="ru" hidden>С <code>-B</code>/<code>-f</code>: скопировать архивы (с зависимостями) в DIR; AUR/ABS-чекауты линкуются туда. Развернуть позже можно через <code>--usepkg &lt;DIR&gt;</code></td>
+                </tr>
+                <tr>
+                  <td><code>-O</code> / <code>--nodeps</code></td>
+                  <td class="lang-block" data-lang-block="en">Skip dependency resolution: official targets (<code>pacman -Sdd</code>); with <code>--usepkg</code> exactly one archive (<code>-Udd</code>). AUR/ABS: not implemented, a warning is printed</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Пропустити розв’язання залежностей: офіційні цілі (<code>pacman -Sdd</code>); з <code>--usepkg</code> — рівно один архів (<code>-Udd</code>). AUR/ABS: не реалізовано, друкується попередження</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Пропустить разрешение зависимостей: официальные цели (<code>pacman -Sdd</code>); с <code>--usepkg</code> — ровно один архив (<code>-Udd</code>). AUR/ABS: не реализовано, печатается предупреждение</td>
+                </tr>
+                <tr>
+                  <td><code>-o</code> / <code>--onlydeps</code></td>
+                  <td class="lang-block" data-lang-block="en">Only the dependencies of official targets (not the targets themselves); implies <code>-1</code>. AUR/ABS: not implemented</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Лише залежності офіційних цілей (без самих цілей); має на увазі <code>-1</code>. AUR/ABS: не реалізовано</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Только зависимости официальных целей (без самих целей); подразумевает <code>-1</code>. AUR/ABS: не реализовано</td>
                 </tr>
                 <tr>
                   <td><code>--aur</code></td>
@@ -397,9 +403,9 @@
                 </tr>
                 <tr>
                   <td><code>--repos</code></td>
-                  <td class="lang-block" data-lang-block="en">Official repos only (never AUR); does not conflict with <code>--abs</code>, conflicts with <code>--aur</code></td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Лише офіційні репо</td>
-<td class="lang-block" data-lang-block="ru" hidden>Только официальные репозитории (без AUR)</td>
+                  <td class="lang-block" data-lang-block="en">Official repos only: no AUR requests of any kind, also with <code>-u</code>; does not conflict with <code>--abs</code>, conflicts with <code>--aur</code></td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Лише офіційні репо: жодних запитів до AUR, також з <code>-u</code>; не конфліктує з <code>--abs</code>, конфліктує з <code>--aur</code></td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Только официальные репозитории: никаких запросов к AUR, также с <code>-u</code>; не конфликтует с <code>--abs</code>, конфликтует с <code>--aur</code></td>
                 </tr>
                 <tr>
                   <td><code>--abs</code></td>
@@ -430,6 +436,12 @@
                   <td class="lang-block" data-lang-block="en">Auto-import missing PGP keys (ABS)</td>
                   <td class="lang-block" data-lang-block="ua" hidden>Автоімпорт відсутніх PGP-ключів (ABS)</td>
 <td class="lang-block" data-lang-block="ru" hidden>Автоимпорт отсутствующих PGP-ключей (ABS)</td>
+                </tr>
+                <tr>
+                  <td><code>--autokeyring</code></td>
+                  <td class="lang-block" data-lang-block="en">On a repository signature error during a build: force-refresh the databases (<code>-Syy</code>), reinstall the installed <code>*-keyring</code> packages and retry the build once per run</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>За помилки підпису репозиторію під час збірки: примусово оновити бази (<code>-Syy</code>), перевстановити встановлені пакунки <code>*-keyring</code> і повторити збірку один раз за запуск</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>При ошибке подписи репозитория во время сборки: принудительно обновить базы (<code>-Syy</code>), переустановить установленные пакеты <code>*-keyring</code> и повторить сборку один раз за запуск</td>
                 </tr>
                 <tr>
                   <td><code>--edit</code></td>
@@ -490,9 +502,9 @@
               <tbody>
                 <tr>
                   <td><code>--scan</code></td>
-                  <td class="lang-block" data-lang-block="en">Audit PKGBUILD, <code>.install</code> and neighbouring Makefile/shell scripts only; exit 1 on findings</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Лише аудит PKGBUILD, <code>.install</code> і сусідніх Makefile/shell-скриптів; код 1 при знахідках</td>
-<td class="lang-block" data-lang-block="ru" hidden>Только аудит PKGBUILD, <code>.install</code> и соседних Makefile/shell-скриптов; код 1 при находках</td>
+                  <td class="lang-block" data-lang-block="en">Audit PKGBUILD, <code>.install</code> and, for a local checkout, the neighbouring Makefile, shell scripts and patches only; non-zero exit on findings</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Аудит лише PKGBUILD, <code>.install</code> і, для локального каталогу, сусідніх Makefile, shell-скриптів і патчів; ненульовий код виходу при знахідках</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Аудит только PKGBUILD, <code>.install</code> и, для локального каталога, соседних Makefile, shell-скриптов и патчей; ненулевой код выхода при находках</td>
                 </tr>
                 <tr>
                   <td><code>--no-sandbox</code></td>
@@ -640,22 +652,16 @@
                 </tr>
 
                 <tr>
-                  <td><code>--jobsr N</code></td>
-                  <td class="lang-block" data-lang-block="en">Parallel official-repo installs (default from <code>EMERGE_DEFAULT_OPTS</code> / make.conf). <code>N</code> concurrent <code>pacman</code> transactions.</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Паралельні встановлення з офіційних репо (дефолт з <code>EMERGE_DEFAULT_OPTS</code> / make.conf). <code>N</code> одночасних транзакцій <code>pacman</code>.</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Параллельные установки из официальных репо (дефолт из <code>EMERGE_DEFAULT_OPTS</code> / make.conf). <code>N</code> одновременных транзакций <code>pacman</code>.</td>
+                  <td><code>--jobs N</code></td>
+                  <td class="lang-block" data-lang-block="en">Parallel official-repo installs (default 1; keep a default in <code>EMERGE_DEFAULT_OPTS</code> / make.conf). <code>N</code> concurrent <code>pacman</code> transactions.</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Паралельні встановлення з офіційних репо (типово 1; дефолт можна тримати в <code>EMERGE_DEFAULT_OPTS</code> / make.conf). <code>N</code> одночасних транзакцій <code>pacman</code>.</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Параллельные установки из официальных репо (по умолчанию 1; дефолт можно держать в <code>EMERGE_DEFAULT_OPTS</code> / make.conf). <code>N</code> одновременных транзакций <code>pacman</code>.</td>
                 </tr>
                 <tr>
                   <td><code>--jobsa N</code></td>
                   <td class="lang-block" data-lang-block="en">Parallel AUR/ABS builds. Each build still goes through scanner + sandbox; <code>N</code> concurrent compile jobs.</td>
                   <td class="lang-block" data-lang-block="ua" hidden>Паралельні збірки AUR/ABS. Кожна збірка все одно через сканер + sandbox; <code>N</code> одночасних compile jobs.</td>
                   <td class="lang-block" data-lang-block="ru" hidden>Параллельные сборки AUR/ABS. Каждая сборка всё равно через сканер + sandbox; <code>N</code> одновременных compile jobs.</td>
-                </tr>
-                <tr>
-                  <td><code>--jobs N</code></td>
-                  <td class="lang-block" data-lang-block="en">Alias for <code>--jobsr</code> (Portage-style)</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Синонім <code>--jobsr</code> (у стилі Portage)</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Псевдоним <code>--jobsr</code> (в стиле Portage)</td>
                 </tr>
                 <tr>
                   <td><code>--load-average N</code></td>
@@ -672,9 +678,9 @@
                 </tr>
                 <tr>
                   <td><code>-n</code> / <code>--noreplace</code></td>
-                  <td class="lang-block" data-lang-block="en">Update everything, but skip packages already at the same or newer version (no re-download / rebuild)</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Оновити все, але пропустити пакунки, що вже тієї ж або новішої версії (без повторного завантаження / збірки)</td>
-<td class="lang-block" data-lang-block="ru" hidden>Обновить всё, но пропустить пакеты той же или более новой версии (без повторной загрузки / сборки)</td>
+                  <td class="lang-block" data-lang-block="en">Do not reinstall a package that is already present at the same or a newer version (no re-download / rebuild)</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Не перевстановлювати пакунок, який уже є тієї ж або новішої версії (без повторного завантаження / збірки)</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Не переустанавливать пакет, который уже есть той же или более новой версии (без повторной загрузки / сборки)</td>
                 </tr>
                 <tr>
                   <td><code>--sudoloop</code></td>
@@ -791,9 +797,9 @@
             <div class="callout-title lang-block" data-lang-block="en">Gentoo compat</div>
             <div class="callout-title lang-block" data-lang-block="ua" hidden>Сумісність з Gentoo</div>
             <div class="callout-title lang-block" data-lang-block="ru" hidden>Совместимость с Gentoo</div>
-            <span class="lang-block" data-lang-block="en">See <a href="#compat">Gentoo compat</a> below for flags that are accepted and ignored. Parallelism here is <code>--jobsr</code> (repos) and <code>--jobsa</code> (AUR/ABS).</span>
-            <span class="lang-block" data-lang-block="ua" hidden>Прапори, що приймаються й ігноруються, див. у розділі <a href="#compat">Сумісність з Gentoo</a> нижче. Паралелізм тут — <code>--jobsr</code> (репо) і <code>--jobsa</code> (AUR/ABS).</span>
-            <span class="lang-block" data-lang-block="ru" hidden>Флаги, которые принимаются и игнорируются, смотри в разделе <a href="#compat">Совместимость с Gentoo</a> ниже. Параллелизм здесь — <code>--jobsr</code> (репо) и <code>--jobsa</code> (AUR/ABS).</span>
+            <span class="lang-block" data-lang-block="en">See <a href="#compat">Gentoo compat</a> below for flags that are accepted and ignored. Parallelism here is <code>--jobs</code> (repos) and <code>--jobsa</code> (AUR/ABS).</span>
+            <span class="lang-block" data-lang-block="ua" hidden>Прапори, що приймаються й ігноруються, див. у розділі <a href="#compat">Сумісність з Gentoo</a> нижче. Паралелізм тут — <code>--jobs</code> (репо) і <code>--jobsa</code> (AUR/ABS).</span>
+            <span class="lang-block" data-lang-block="ru" hidden>Флаги, которые принимаются и игнорируются, смотри в разделе <a href="#compat">Совместимость с Gentoo</a> ниже. Параллелизм здесь — <code>--jobs</code> (репо) и <code>--jobsa</code> (AUR/ABS).</span>
           </div>
         </section>
 
@@ -891,18 +897,6 @@
                   <td class="lang-block" data-lang-block="ru" hidden>Принимается, не действует</td>
                 </tr>
                 <tr>
-                  <td><code>-O</code> / <code>--nodeps</code></td>
-                  <td class="lang-block" data-lang-block="en">Accepted, no effect</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Приймається, не діє</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Принимается, не действует</td>
-                </tr>
-                <tr>
-                  <td><code>-o</code> / <code>--onlydeps</code></td>
-                  <td class="lang-block" data-lang-block="en">Accepted, no effect</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Приймається, не діє</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Принимается, не действует</td>
-                </tr>
-                <tr>
                   <td><code>-q</code> / <code>--quiet</code></td>
                   <td class="lang-block" data-lang-block="en">Accepted, no effect</td>
                   <td class="lang-block" data-lang-block="ua" hidden>Приймається, не діє</td>
@@ -966,9 +960,9 @@
                 </tr>
                 <tr>
                   <td><code>/etc/portage/make.conf</code></td>
-                  <td class="lang-block" data-lang-block="en">Default flags and build-env overrides (<code>CFLAGS</code>, <code>MAKEFLAGS</code>, <code>FEATURES</code> (AE-only: <code>localrepo</code>, <code>repos</code>), <code>COLORS</code>, …); system path only</td>
-                  <td class="lang-block" data-lang-block="ua" hidden>Типові прапори й перевизначення середовища збірки (<code>CFLAGS</code>, <code>MAKEFLAGS</code>, <code>FEATURES</code> (тільки AE: <code>localrepo</code>, <code>repos</code>), <code>COLORS</code>, …); лише системний шлях</td>
-                  <td class="lang-block" data-lang-block="ru" hidden>Флаги по умолчанию и переопределения окружения сборки (<code>CFLAGS</code>, <code>MAKEFLAGS</code>, <code>FEATURES</code> (только AE: <code>localrepo</code>, <code>repos</code>), <code>COLORS</code>, …); только системный путь</td>
+                  <td class="lang-block" data-lang-block="en">Default flags and build-env overrides (<code>CFLAGS</code>, <code>MAKEFLAGS</code>, <code>FEATURES</code> (AE-only: <code>localrepo</code>, <code>repos</code>, <code>sync-explicit</code>), <code>COLORS</code>, …); system path only</td>
+                  <td class="lang-block" data-lang-block="ua" hidden>Типові прапори й перевизначення середовища збірки (<code>CFLAGS</code>, <code>MAKEFLAGS</code>, <code>FEATURES</code> (тільки AE: <code>localrepo</code>, <code>repos</code>, <code>sync-explicit</code>), <code>COLORS</code>, …); лише системний шлях</td>
+                  <td class="lang-block" data-lang-block="ru" hidden>Флаги по умолчанию и переопределения окружения сборки (<code>CFLAGS</code>, <code>MAKEFLAGS</code>, <code>FEATURES</code> (только AE: <code>localrepo</code>, <code>repos</code>, <code>sync-explicit</code>), <code>COLORS</code>, …); только системный путь</td>
                 </tr>
                 <tr>
                   <td><code>/etc/portage/package.mask</code></td>
@@ -1053,9 +1047,9 @@
             <strong>Undercat037</strong> · GPL-3.0
           </span>
           <span>
-            <a href="https://github.com/Undercat037/aura-emerge" data-i18n="footer_link_repo">Source Project</a>
+            <a href="https://github.com/Undercat037/aura-emerge" target="_blank" rel="noopener" data-i18n="footer_link_repo">Source Project</a>
             ·
-            <a href="https://undercat037.github.io/aura-emerge/" data-i18n="footer_link_pages">Source Pages</a>
+            <a href="https://github.com/Undercat037/undercat037.github.io" target="_blank" rel="noopener" data-i18n="footer_link_pages">Source Pages</a>
           </span>
         </footer>
       </div>

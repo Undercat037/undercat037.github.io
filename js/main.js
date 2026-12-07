@@ -110,7 +110,7 @@
       ru: "Всё, что вы ставите, попадает в файл world — установил один раз, дальше отслеживается. Официальные пакеты идут через pacman; AUR и ABS собирает сам emerge."
     },
     footer_link_repo: { en: "Source Project", ua: "Код проєкту", ru: "Исходники проекта" },
-    footer_link_pages: { en: "Source Pages", ua: "Сторінки проєкту", ru: "Страницы проекта" },
+    footer_link_pages: { en: "Source Pages", ua: "Код сторінок", ru: "Исходники страниц" },
     not_aura: {
       en: "fosskers/aura? No — after v2.1, Aura is no longer part of this project. Aura-Emerge is a separate, security-first reimplementation.",
       ua: "fosskers/aura? Ні — після v2.1 Aura більше не є частиною цього проєкту. Aura-Emerge — окрема реалізація з пріоритетом безпеки.",

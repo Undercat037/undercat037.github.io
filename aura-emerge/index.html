@@ -268,15 +268,15 @@
 <h3 class="lang-block" data-lang-block="ru" hidden>Прогресс, jobs, автодополнение</h3>
               <p class="lang-block" data-lang-block="en">
                 Percent progress, a live <code>Jobs:</code> line, build heartbeat with OOM detection,
-                <code>--jobsr</code>/<code>--jobsa</code>, and bash/zsh/fish completion that knows your <code>@sets</code>.
+                <code>--jobs</code>/<code>--jobsa</code>, and bash/zsh/fish completion that knows your <code>@sets</code>.
               </p>
               <p class="lang-block" data-lang-block="ua" hidden>
                 Відсотковий прогрес, жива лінія <code>Jobs:</code>, heartbeat збірки з виявленням OOM,
-                <code>--jobsr</code>/<code>--jobsa</code> і автодоповнення bash/zsh/fish, що знає ваші <code>@sets</code>.
+                <code>--jobs</code>/<code>--jobsa</code> і автодоповнення bash/zsh/fish, що знає ваші <code>@sets</code>.
               </p>
 <p class="lang-block" data-lang-block="ru" hidden>
                 Процентный прогресс, живая строка <code>Jobs:</code>, heartbeat сборки с обнаружением OOM,
-                <code>--jobsr</code>/<code>--jobsa</code> и автодополнение bash/zsh/fish, знающее ваши <code>@sets</code>.
+                <code>--jobs</code>/<code>--jobsa</code> и автодополнение bash/zsh/fish, знающее ваши <code>@sets</code>.
               </p>
             </article>
           </div>
@@ -333,7 +333,7 @@ abs/nano-custom</code></pre>
             <h3>Two meanings of <code>@world</code></h3>
             <ul>
               <li><strong><code>emerge @world</code></strong> (no <code>-u</code>) — <em>provision</em>: install whatever world lists that is not already on the system.</li>
-              <li><strong><code>emerge -u</code></strong> / <code>emerge -u @world</code> — <em>upgrade</em>: upgrade everything already installed. Does not read world.</li>
+              <li><strong><code>emerge -u @world</code></strong> — <em>upgrade</em>: upgrade everything already installed. Does not read world; a bare <code>emerge -u</code> prints the usage, as in Portage.</li>
               <li><strong><code>emerge --sync</code></strong> — database refresh only.</li>
             </ul>
             <h3>Custom sets</h3>
@@ -360,7 +360,7 @@ abs/nano-custom</code></pre>
             <h3>Два значення <code>@world</code></h3>
             <ul>
               <li><strong><code>emerge @world</code></strong> (без <code>-u</code>) — <em>провізіювання</em>: встановити те, чого немає з world.</li>
-              <li><strong><code>emerge -u</code></strong> / <code>emerge -u @world</code> — <em>оновлення</em>: оновити все встановлене. World не читається.</li>
+              <li><strong><code>emerge -u @world</code></strong> — <em>оновлення</em>: оновити все встановлене. World не читається; голий <code>emerge -u</code> друкує довідку, як у Portage.</li>
               <li><strong><code>emerge --sync</code></strong> — лише освіження баз.</li>
             </ul>
             <h3>Власні набори</h3>
@@ -387,7 +387,7 @@ abs/nano-custom</code></pre>
             <h3>Два смысла <code>@world</code></h3>
             <ul>
               <li><strong><code>emerge @world</code></strong> (без <code>-u</code>) — <em>provision</em>: установить то, что есть в world, но ещё не на системе.</li>
-              <li><strong><code>emerge -u</code></strong> / <code>emerge -u @world</code> — <em>upgrade</em>: обновить всё уже установленное. World не читает.</li>
+              <li><strong><code>emerge -u @world</code></strong> — <em>upgrade</em>: обновить всё уже установленное. World не читает; голый <code>emerge -u</code> печатает справку, как в Portage.</li>
               <li><strong><code>emerge --sync</code></strong> — только обновление баз.</li>
             </ul>
             <h3>Пользовательские наборы</h3>
@@ -449,7 +449,7 @@ BUILDENV=(!distcc color check !sign)</code></pre>
               сгенерированный makepkg.conf (без правки системного файла).
             </p>
             <pre><code># Флаги, подставляемые в каждый запуск
-EMERGE_DEFAULT_OPTS="--jobsr=8 --tree --deep"
+EMERGE_DEFAULT_OPTS="--jobs=8 --tree --deep"
 
 # Цвета строк статуса
 COLORS="ok=#FFB3AE warn=#E7BDB9 error=#FDB1AC info=#E7BDB9 special=#cba6f7"
@@ -498,7 +498,7 @@ OPTIONS=(strip docs !debug lto)</code></pre>
 <span class="lang-block" data-lang-block="ru" hidden>Спросить, пробный прогон, дерево зависимостей</span></td>
                 </tr>
                 <tr>
-                  <td><code>emerge -u --devel</code></td>
+                  <td><code>emerge -u @world --devel</code></td>
                   <td><span class="lang-block" data-lang-block="en">Upgrade, and rebuild <code>-git</code> packages whose upstream moved</span><span class="lang-block" data-lang-block="ua" hidden>Оновлення + перезбірка <code>-git</code>, у яких зрушив upstream</span>
 <span class="lang-block" data-lang-block="ru" hidden>Обновление и пересборка <code>-git</code>, чей upstream ушёл вперёд</span></td>
                 </tr>
@@ -775,9 +775,9 @@ extra/nano                     # конкретный репозиторий/и�
             <strong>Undercat037</strong> · GPL-3.0
           </span>
           <span>
-            <a href="https://github.com/Undercat037/aura-emerge" data-i18n="footer_link_repo">Source Project</a>
+            <a href="https://github.com/Undercat037/aura-emerge" target="_blank" rel="noopener" data-i18n="footer_link_repo">Source Project</a>
             ·
-            <a href="https://undercat037.github.io/aura-emerge/" data-i18n="footer_link_pages">Source Pages</a>
+            <a href="https://github.com/Undercat037/undercat037.github.io" target="_blank" rel="noopener" data-i18n="footer_link_pages">Source Pages</a>
           </span>
         </footer>
       </div>
