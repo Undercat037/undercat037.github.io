@@ -52,6 +52,7 @@
         <a class="nav-link" href="#makeconf"><span class="dot"></span> make.conf</a>
         <a class="nav-link" href="#reposconf"><span class="dot"></span> repos.conf</a>
         <a class="nav-link" href="#profiles"><span class="dot"></span> Profiles</a>
+        <a class="nav-link" href="#profile-switch"><span class="dot"></span> <span data-i18n="nav_profile_switch">Init switching</span></a>
       </div>
       <div class="nav-section">
         <div class="nav-section-title" data-i18n="nav_files">Portage files</div>
@@ -107,11 +108,6 @@
             Full reference for world, make.conf, mask, sandbox, scanner, and everyday usage — the README in page form.
           </p>
         </header>
-
-        <div class="chapter">
-          <span class="lang-block" data-lang-block="en">Setup</span><span class="lang-block" data-lang-block="ua" hidden>Налаштування</span>
-<span class="lang-block" data-lang-block="ru" hidden>Настройка</span>
-        </div>
 
         <section id="install">
           <h2 class="sec-blue" data-i18n="section_install">Installation</h2>
@@ -313,66 +309,323 @@ FEATURES="localrepo"</code></pre>
         <section id="reposconf">
           <h2>repos.conf</h2>
           <div class="lang-block" data-lang-block="en">
-            <p><code>/etc/portage/repos.conf</code> (a file, or <code>repos.conf/*.conf</code>) is the Gentoo-style repository list that emerge reads directly when <code>FEATURES="repos"</code> is set in <a href="#makeconf">make.conf</a>. A numeric <code>priority</code> orders the repos (a higher number wins; ties break by declaration order, duplicates are reported); <code>sync-uri</code> and <code>include</code> (mirrorlists) provide the servers, with <code>$repo</code>/<code>$arch</code> (also <code>$arch_v3</code>/<code>$arch_v4</code>) expanded.</p>
+            <p><code>/etc/portage/repos.conf</code> (a file, or <code>repos.conf/*.conf</code>) is the Gentoo-style repository list that emerge reads directly when <code>FEATURES="repos"</code> is set in <a href="#makeconf">make.conf</a>. Each repository is one block:</p>
             <pre><code>[cachyos-v3]
 priority = 60
 sync-uri = https://mirror.example.com/cachyos-v3/os/$arch
 include  = /etc/pacman.d/cachyos-v3-mirrorlist
 sync-type = sync</code></pre>
-            <p>Keys: <code>priority</code>, <code>sync-uri</code>, <code>include</code>, <code>verify-signature</code> (pacman SigLevel string), <code>location</code> (CacheDir for this repo), <code>auto-sync</code>, <code>sync-type</code> (<code>sync</code> default / <code>refresh</code> = <code>-Syy</code> style for that repo). For pacman (and other AUR helpers) a pacman-style fragment is regenerated from it at <code>emerge --sync</code> into <code>/etc/portage/ae-generated-repos.conf</code> — point <code>Include =</code> there if you want it. The aurutils-style local repos keep their own static include, <code>ae-repos.conf</code> (<a href="#localrepo">Local repos</a>).</p>
+            <div class="table-wrap"><table>
+            <thead><tr><th>Key</th><th>What it sets</th></tr></thead>
+            <tbody>
+            <tr><td><code>priority</code></td><td>repo order: a higher number wins, ties break by declaration order, duplicates are reported</td></tr>
+            <tr><td><code>sync-uri</code></td><td>the repo server; <code>$repo</code>/<code>$arch</code> (also <code>$arch_v3</code>/<code>$arch_v4</code>) are expanded</td></tr>
+            <tr><td><code>include</code></td><td>a mirrorlist file with more servers for this repo</td></tr>
+            <tr><td><code>verify-signature</code></td><td>signature checking — a pacman <code>SigLevel</code> string for this repo</td></tr>
+            <tr><td><code>location</code></td><td>a separate <code>CacheDir</code> for this repo's archives</td></tr>
+            <tr><td><code>auto-sync</code></td><td>whether <code>emerge --sync</code> refreshes this repo (yes/no)</td></tr>
+            <tr><td><code>sync-type</code></td><td><code>sync</code> (default) or <code>refresh</code> — a <code>-Syy</code>-style forced refresh of that repo</td></tr>
+            </tbody>
+            </table></div>
+            <p>For pacman (and other AUR helpers) a pacman-style fragment is regenerated from it at <code>emerge --sync</code> into <code>/etc/portage/ae-generated-repos.conf</code> — point <code>Include =</code> there if you want it. The aurutils-style local repos keep their own static include, <code>ae-repos.conf</code> (<a href="#localrepo">Local repos</a>).</p>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
-            <p><code>/etc/portage/repos.conf</code> (файл або <code>repos.conf/*.conf</code>) — список репозиторіїв у стилі Gentoo, який emerge читає безпосередньо, коли у <a href="#makeconf">make.conf</a> стоїть <code>FEATURES="repos"</code>. Числовий <code>priority</code> задає порядок (більше — вищий; однакові розв'язуються порядком оголошення, дублікати повідомляються); сервери дають <code>sync-uri</code> і <code>include</code> (mirrorlist), з розгортанням <code>$repo</code>/<code>$arch</code> (а також <code>$arch_v3</code>/<code>$arch_v4</code>).</p>
+            <p><code>/etc/portage/repos.conf</code> (файл або <code>repos.conf/*.conf</code>) — список репозиторіїв у стилі Gentoo, який emerge читає безпосередньо, коли у <a href="#makeconf">make.conf</a> стоїть <code>FEATURES="repos"</code>. Кожен репозиторій — окремий блок:</p>
             <pre><code>[cachyos-v3]
 priority = 60
 sync-uri = https://mirror.example.com/cachyos-v3/os/$arch
 include  = /etc/pacman.d/cachyos-v3-mirrorlist
 sync-type = sync</code></pre>
-            <p>Ключі: <code>priority</code>, <code>sync-uri</code>, <code>include</code>, <code>verify-signature</code> (рядок SigLevel pacman), <code>location</code> (CacheDir для репо), <code>auto-sync</code>, <code>sync-type</code> (<code>sync</code> за замовчуванням / <code>refresh</code> — стиль <code>-Syy</code> для цього репо). Для pacman (та інших AUR-хелперів) пакманоподібний фрагмент перегенеровується під час <code>emerge --sync</code> у <code>/etc/portage/ae-generated-repos.conf</code> — за потреби підключіть <code>Include =</code> там. Локальні репо в стилі aurutils мають власний статичний include, <code>ae-repos.conf</code> (<a href="#localrepo">Локальні репо</a>).</p>
+            <div class="table-wrap"><table>
+            <thead><tr><th>Ключ</th><th>Що задає</th></tr></thead>
+            <tbody>
+            <tr><td><code>priority</code></td><td>порядок репо: більше — вище; однакові розв'язуються порядком оголошення, дублікати повідомляються</td></tr>
+            <tr><td><code>sync-uri</code></td><td>сервер репо; змінні <code>$repo</code>/<code>$arch</code> (а також <code>$arch_v3</code>/<code>$arch_v4</code>) розгортаються</td></tr>
+            <tr><td><code>include</code></td><td>mirrorlist-файл із додатковими серверами для цього репо</td></tr>
+            <tr><td><code>verify-signature</code></td><td>перевірка підписів — рядок SigLevel pacman для цього репо</td></tr>
+            <tr><td><code>location</code></td><td>окремий <code>CacheDir</code> для архівів цього репо</td></tr>
+            <tr><td><code>auto-sync</code></td><td>чи оновлює <code>emerge --sync</code> це репо (yes/no)</td></tr>
+            <tr><td><code>sync-type</code></td><td><code>sync</code> (типово) або <code>refresh</code> — примусове оновлення в стилі <code>-Syy</code></td></tr>
+            </tbody>
+            </table></div>
+            <p>Для pacman (та інших AUR-хелперів) пакманоподібний фрагмент перегенеровується під час <code>emerge --sync</code> у <code>/etc/portage/ae-generated-repos.conf</code> — за потреби підключіть <code>Include =</code> там. Локальні репо в стилі aurutils мають власний статичний include, <code>ae-repos.conf</code> (<a href="#localrepo">Локальні репо</a>).</p>
           </div>
           <div class="lang-block" data-lang-block="ru" hidden>
-            <p><code>/etc/portage/repos.conf</code> (файл или <code>repos.conf/*.conf</code>) — список репозиториев в стиле Gentoo, который emerge читает напрямую, когда в <a href="#makeconf">make.conf</a> стоит <code>FEATURES="repos"</code>. Числовой <code>priority</code> задаёт порядок (больше — выше; равные разрешаются порядком объявления, дубликаты сообщаются); серверы дают <code>sync-uri</code> и <code>include</code> (mirrorlist), с раскрытием <code>$repo</code>/<code>$arch</code> (а также <code>$arch_v3</code>/<code>$arch_v4</code>).</p>
+            <p><code>/etc/portage/repos.conf</code> (файл или <code>repos.conf/*.conf</code>) — список репозиториев в стиле Gentoo, который emerge читает напрямую, когда в <a href="#makeconf">make.conf</a> стоит <code>FEATURES="repos"</code>. Каждый репозиторий — отдельный блок:</p>
             <pre><code>[cachyos-v3]
 priority = 60
 sync-uri = https://mirror.example.com/cachyos-v3/os/$arch
 include  = /etc/pacman.d/cachyos-v3-mirrorlist
 sync-type = sync</code></pre>
-            <p>Ключи: <code>priority</code>, <code>sync-uri</code>, <code>include</code>, <code>verify-signature</code> (строка SigLevel pacman), <code>location</code> (CacheDir репозитория), <code>auto-sync</code>, <code>sync-type</code> (<code>sync</code> по умолчанию / <code>refresh</code> — стиль <code>-Syy</code> для репозитория). Для pacman (и других AUR-хелперов) пакманоподобный фрагмент перегенерируется при <code>emerge --sync</code> в <code>/etc/portage/ae-generated-repos.conf</code> — при желании подключите <code>Include =</code> там. Локальные репозитории в стиле aurutils держат собственный статический include, <code>ae-repos.conf</code> (<a href="#localrepo">Локальные репо</a>).</p>
+            <div class="table-wrap"><table>
+            <thead><tr><th>Ключ</th><th>Что задаёт</th></tr></thead>
+            <tbody>
+            <tr><td><code>priority</code></td><td>порядок репозиториев: больше — выше; равные разрешаются порядком объявления, дубликаты сообщаются</td></tr>
+            <tr><td><code>sync-uri</code></td><td>сервер репозитория; переменные <code>$repo</code>/<code>$arch</code> (а также <code>$arch_v3</code>/<code>$arch_v4</code>) раскрываются</td></tr>
+            <tr><td><code>include</code></td><td>mirrorlist-файл с дополнительными серверами для этого репо</td></tr>
+            <tr><td><code>verify-signature</code></td><td>проверка подписей — строка SigLevel pacman для этого репо</td></tr>
+            <tr><td><code>location</code></td><td>отдельный <code>CacheDir</code> для архивов этого репо</td></tr>
+            <tr><td><code>auto-sync</code></td><td>обновляет ли <code>emerge --sync</code> этот репозиторий (да/нет)</td></tr>
+            <tr><td><code>sync-type</code></td><td><code>sync</code> (по умолчанию) или <code>refresh</code> — принудительное обновление в стиле <code>-Syy</code></td></tr>
+            </tbody>
+            </table></div>
+            <p>Для pacman (и других AUR-хелперов) пакманоподобный фрагмент перегенерируется при <code>emerge --sync</code> в <code>/etc/portage/ae-generated-repos.conf</code> — при желании подключите <code>Include =</code> там. Локальные репозитории в стиле aurutils держат собственный статический include, <code>ae-repos.conf</code> (<a href="#localrepo">Локальные репо</a>).</p>
           </div>
         </section>
 
         <section id="profiles">
           <h2>Profiles / @system / eselect</h2>
           <div class="lang-block" data-lang-block="en">
-            <p><code>/etc/portage/make.profile</code> is a symlink to a profile directory in Portage layout; profile trees live under <code>/var/db/repos/portage/profiles</code>. A profile may define <code>parent</code> (chains are expanded all the way down; a parent of the form <code>repo:path</code> is looked up in <code>/var/db/repos/&lt;repo&gt;/profiles/</code>), <code>package.profile</code> (a <code>*</code> line means the starter <code>@system</code> set; the old name <code>packages</code> is still read), <code>package.mask</code> (<code>-atom</code> or <code>!atom</code> lifts a mask inherited from a parent), <code>package.protect</code> and <code>make.defaults</code>. <code>emerge @system</code> installs that set; every <code>package.profile</code> entry is protected from depclean just like world.</p>
+            <p><code>/etc/portage/make.profile</code> is a symlink to a profile directory; profile trees live under <code>/var/db/portage/profiles</code>. The <code>aura-emerge</code> package ships a layered tree, Gentoo-style: init system → session → GPU combo, and selection is one symlink to a leaf. <code>parent</code> chains (expanded recursively, <code>repo:path</code> parents are looked up in <code>/var/db/repos/&lt;repo&gt;/profiles/</code>) pull in the shared layers:</p>
+            <pre class="blue"><code>1.0/
+├── layers/wm/...              # pure WMs: hyprland, niri, sway, river (compositor + portals, no shell)
+├── layers/shell/noctalia      # noctalia shell v5 (package noctalia; noctalia-shell is the
+│                             # outdated pre-v5 package; ships for niri only)
+├── layers/de/...              # full DEs: kde, gnome, xfce, lxqt, cosmic (not selectable)
+├── layers/gpu/...             # shared GPU combos (not selectable)
+│     amd-nvidia-open, amd-amd, intel-nvidia, intel-amd
+├── &lt;init&gt;/base                # clean tty-only profile
+├── &lt;init&gt;/server              # openssh, cronie, logrotate
+├── &lt;init&gt;/desktop             # graphics session (mesa, pipewire, sddm, NM);
+│                             # everything graphical hangs below it
+├── &lt;init&gt;/desktop/wm/&lt;wm&gt;     # pure WM leaf: hyprland, niri, sway, river;
+│                             # DM glue per init (greetd/sddm/gdm) lives in the leaf
+├──   .../wm/niri/noctalia     # optional noctalia shell add-on on top of the niri leaf
+│                             # (noctalia targets niri upstream, niri only)
+├── &lt;init&gt;/desktop/de/&lt;de&gt;     # full DE leaf: kde, gnome, xfce, lxqt, cosmic
+├──   .../&lt;leaf&gt;/&lt;gpu&gt;         # optional GPU combo under any session leaf (nvidia etc.);
+│                             # without it the leaf runs the open-source drivers
+└── custom/base                # user zone: seed files are pacman backup=,
+                              # your edits and cp'd profiles survive updates</code></pre>
+            <p><strong>Session leaves</strong> — every dir with profile files is a selectable profile, even with subdirs below it. The chain is linear: <code>base → desktop → (wm/&lt;wm&gt; | de/&lt;de&gt;) → [noctalia] → [gpu]</code>; DE and WM namespaces are separate, and noctalia is an optional extra level, never a name prefix:</p>
+            <ul>
+              <li><code>desktop/wm/&lt;wm&gt;</code> = <code>desktop</code> + <code>layers/wm/&lt;wm&gt;</code> — a pure compositor, no shell;</li>
+              <li><code>desktop/wm/niri/noctalia</code> = + <code>layers/shell/noctalia</code> — niri with the shell on top (optional; noctalia ships for niri only);</li>
+              <li><code>desktop/de/&lt;de&gt;</code> = <code>desktop</code> + <code>layers/de/&lt;de&gt;</code> — a full DE.</li>
+            </ul>
+            <p><strong>Files per profile dir:</strong></p>
+            <ul>
+              <li><code>packages</code> — a <code>*</code> line means the starter <code>@system</code> set (<code>package.profile</code> is still accepted as a legacy alias);</li>
+              <li><code>package.mask</code> — rival init stacks / driver variants; <code>-atom</code> or <code>!atom</code> lifts a mask inherited from a parent;</li>
+              <li><code>package.protect</code> — must not be removed;</li>
+              <li><code>make.defaults</code> — <code>INIT=</code> (the switch trigger), <code>VIDEO_CARDS=</code>;</li>
+              <li><code>init.packages</code> — the init stack, moved by the switch plan;</li>
+              <li><code>services</code> — the canonical service/socket map for init migration;</li>
+              <li><code>repos</code> — expected repos + <code>provision:</code> keyring/mirrorlist packages.</li>
+            </ul>
+            <p>The display-manager glue is init-specific and lives in the leaf (<code>greetd-&lt;init&gt;</code>, <code>sddm-&lt;init&gt;</code>, <code>gdm-&lt;init&gt;</code>); the WM/shell/DE sets themselves are shared.</p>
+            <p>A GPU combo sets <code>VIDEO_CARDS</code> and masks rival driver variants (e.g. proprietary <code>nvidia</code>/<code>nvidia-dkms</code> on the <code>nvidia-open</code> leaves) — pick one only for a dedicated GPU setup; the session leaf alone runs the open-source drivers.</p>
+            <p><code>emerge @system</code> installs the profile set; every <code>packages</code> entry is protected from depclean just like world, and <code>emerge -u @world</code> installs the <code>@system</code> members the system is still missing.</p>
+            <p>The <code>custom/</code> zone is yours: seed files are <code>backup=()</code> entries (a package upgrade lands as <code>.pacnew</code>), and files you add — a <code>cp</code> of any other profile — are not owned by any package and are never overwritten.</p>
             <pre class="blue"><code>emerge --list-profiles                    # numbered list, current one marked *
 sudo emerge --set-profile 12              # by index, or by path
+# e.g. pure openrc + river (no shell, open-source drivers):
+sudo emerge --set-profile 1.0/openrc/desktop/wm/river
+# openrc + niri + noctalia + amd/nvidia(open):
+sudo emerge --set-profile 1.0/openrc/desktop/wm/niri/noctalia/amd-nvidia-open
 # or the separate ae-eselect package (see the ae-eselect page):
 sudo eselect profile set 3</code></pre>
-            <p>Profiles are best managed with <a href="../ae-eselect/">ae-eselect</a>, the standalone eselect package for AE (<code>eselect profile list | show | set</code>, plus repository, world, cache and java modules). Until it is installed, the built-in shim covers the same profile module: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. <code>emerge --info</code> prints <code>profile: none …</code> while no profile is set.</p>
+            <p>Profiles are best managed with <a href="../ae-eselect/">ae-eselect</a>, the standalone eselect package for AE (<code>eselect profile list | show | set</code>, plus repository, world, cache and java modules). Until it is installed, the built-in shim covers the same profile module: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. <code>emerge --info</code> prints <code>profile: none …</code> while no profile is set, and shows the profile's <code>INIT=</code> (init system) otherwise. A switch between profiles that run <em>different</em> init systems is a migration — see <a href="#profile-switch">init switching</a>.</p>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
-            <p><code>/etc/portage/make.profile</code> — символічне посилання на каталог профілю в розкладці Portage; дерева профілів лежать у <code>/var/db/repos/portage/profiles</code>. Профіль може задавати <code>parent</code> (ланцюги розкриваються до самого низу; <code>parent</code> виду <code>repo:path</code> шукається в <code>/var/db/repos/&lt;repo&gt;/profiles/</code>), <code>package.profile</code> (рядок <code>*</code> означає початковий набір <code>@system</code>; стара назва <code>packages</code> ще читається), <code>package.mask</code> (<code>-atom</code> або <code>!atom</code> знімає маску, успадковану від батька), <code>package.protect</code> і <code>make.defaults</code>. <code>emerge @system</code> встановлює цей набір; кожен запис <code>package.profile</code> захищений від depclean так само, як world.</p>
+            <p><code>/etc/portage/make.profile</code> — символічне посилання на каталог профілю; дерева профілів лежать у <code>/var/db/portage/profiles</code>. Пакунок <code>aura-emerge</code> постачає шарувате дерево в стилі Gentoo: init-система → сесія → GPU-комбо, а вибір — один симлінк на лист. Ланцюги <code>parent</code> (розкриваються рекурсивно; <code>parent</code> виду <code>repo:path</code> шукається в <code>/var/db/repos/&lt;repo&gt;/profiles/</code>) підтягують спільні шари:</p>
+            <pre class="blue"><code>1.0/
+├── layers/wm/...              # чисті WM: hyprland, niri, sway, river (композитор + портали, без шеллу)
+├── layers/shell/noctalia      # шелл noctalia v5 (пакунок noctalia; noctalia-shell —
+│                             # застарілий пакет до v5; лише для niri)
+├── layers/de/...              # повноцінні DE: kde, gnome, xfce, lxqt, cosmic (не вибираються)
+├── layers/gpu/...             # спільні GPU-комбінації (не вибираються)
+│     amd-nvidia-open, amd-amd, intel-nvidia, intel-amd
+├── &lt;init&gt;/base                # чистий tty-профіль
+├── &lt;init&gt;/server              # openssh, cronie, logrotate
+├── &lt;init&gt;/desktop             # графічна сесія (mesa, pipewire, sddm, NM);
+│                             # усе графічне — нижче за нею
+├── &lt;init&gt;/desktop/wm/&lt;wm&gt;     # чистий WM-лист: hyprland, niri, sway, river;
+│                             # DM-обв'язка per-init (greetd/sddm/gdm) лежить в листі
+├──   .../wm/niri/noctalia     # опційна надбудова шеллу noctalia поверх листа niri
+│                             # (noctalia цілиться в niri, лише niri)
+├── &lt;init&gt;/desktop/de/&lt;de&gt;     # повноцінний DE-лист: kde, gnome, xfce, lxqt, cosmic
+├──   .../&lt;leaf&gt;/&lt;gpu&gt;         # опційне GPU-комбо під будь-яким сесійним листям (nvidia тощо);
+│                             # без нього листя працює на відкритих драйверах
+└── custom/base                # зона користувача: seed-файли — pacman backup=,
+                              # правки та скопійовані профілі переживають оновлення</code></pre>
+            <p><strong>Сесійні листя</strong> — кожен каталог із файлами профілю є вибраним профілем, навіть якщо під ним є підкаталоги. Ланцюг лінійний: <code>base → desktop → (wm/&lt;wm&gt; | de/&lt;de&gt;) → [noctalia] → [gpu]</code>; простори WM і DE розділені, а noctalia — опційний додатковий рівень, а не префікс імені:</p>
+            <ul>
+              <li><code>desktop/wm/&lt;wm&gt;</code> = <code>desktop</code> + <code>layers/wm/&lt;wm&gt;</code> — чистий композитор, без шеллу;</li>
+              <li><code>desktop/wm/niri/noctalia</code> = + <code>layers/shell/noctalia</code> — niri із шеллом поверх (опційно; noctalia постачається лише для niri);</li>
+              <li><code>desktop/de/&lt;de&gt;</code> = <code>desktop</code> + <code>layers/de/&lt;de&gt;</code> — повноцінне DE.</li>
+            </ul>
+            <p><strong>Файли каталогу профілю:</strong></p>
+            <ul>
+              <li><code>packages</code> — рядок <code>*</code> означає початковий набір <code>@system</code> (<code>package.profile</code> ще читається як застарілий псевдонім);</li>
+              <li><code>package.mask</code> — суперницькі init-стеки / варіанти драйверів; <code>-atom</code> або <code>!atom</code> знімає маску, успадковану від батька;</li>
+              <li><code>package.protect</code> — не можна видаляти;</li>
+              <li><code>make.defaults</code> — <code>INIT=</code> (тригер перемикання), <code>VIDEO_CARDS=</code>;</li>
+              <li><code>init.packages</code> — init-стек, який переносить план перемикання;</li>
+              <li><code>services</code> — канонічна карта сервісів/сокетів для міграції init;</li>
+              <li><code>repos</code> — очікувані репо + <code>provision:</code>-пакунки ключів/миррорлистів.</li>
+            </ul>
+            <p>DM-обв’язка — per-init і живе в листі (<code>greetd-&lt;init&gt;</code>, <code>sddm-&lt;init&gt;</code>, <code>gdm-&lt;init&gt;</code>); самі WM/shell/DE-набори — спільні.</p>
+            <p>GPU-комбо задає <code>VIDEO_CARDS</code> і маскує суперницькі драйвери (напр. пропрієтарні <code>nvidia</code>/<code>nvidia-dkms</code> на листах <code>nvidia-open</code>) — беріть його лише під виділений GPU; самому листу достатньо відкритих драйверів.</p>
+            <p><code>emerge @system</code> встановлює набір профілю; кожен запис <code>packages</code> захищений від depclean так само, як world, а <code>emerge -u @world</code> доставляє члени <code>@system</code>, яких у системі ще немає.</p>
+            <p>Зона <code>custom/</code> — ваша: seed-файли — записи <code>backup=()</code> (оновлення пакунка лягає як <code>.pacnew</code>), а додані вами файли — <code>cp</code> будь-якого іншого профілю — не належать жодному пакету і ніколи не перезаписуються.</p>
             <pre class="blue"><code>emerge --list-profiles                    # нумерований список, поточний позначено *
 sudo emerge --set-profile 12              # за індексом або шляхом
+# напр. чистий openrc + river (без шеллу, відкриті драйвери):
+sudo emerge --set-profile 1.0/openrc/desktop/wm/river
+# openrc + niri + noctalia + amd/nvidia(open):
+sudo emerge --set-profile 1.0/openrc/desktop/wm/niri/noctalia/amd-nvidia-open
 # або окремий пакунок ae-eselect (див. сторінку ae-eselect):
 sudo eselect profile set 3</code></pre>
-            <p>Профілі зручніше керувати через <a href="../ae-eselect/">ae-eselect</a> — окремий пакунок eselect для AE (<code>eselect profile list | show | set</code> плюс модулі repository, world, cache і java). Поки його не встановлено, вбудований shim реалізує той самий модуль profile: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. Поки профіль не задано, <code>emerge --info</code> друкує <code>profile: none …</code>.</p>
+            <p>Профілями зручніше керувати через <a href="../ae-eselect/">ae-eselect</a> — окремий пакунок eselect для AE (<code>eselect profile list | show | set</code> плюс модулі repository, world, cache і java). Поки його не встановлено, вбудований shim реалізує той самий модуль profile: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. Поки профіль не задано, <code>emerge --info</code> друкує <code>profile: none …</code>, а інакше показує <code>INIT=</code> профілю (init-систему). Перемикання між профілями з <em>різними</em> init-системами — це міграція: див. <a href="#profile-switch">зміну init</a>.</p>
           </div>
           <div class="lang-block" data-lang-block="ru" hidden>
-            <p><code>/etc/portage/make.profile</code> — симлинк на каталог профиля в раскладке Portage; деревья профилей лежат в <code>/var/db/repos/portage/profiles</code>. Профиль может задавать <code>parent</code> (цепочки раскрываются до самого низа; <code>parent</code> вида <code>repo:path</code> ищется в <code>/var/db/repos/&lt;repo&gt;/profiles/</code>), <code>package.profile</code> (строка <code>*</code> означает начальный набор <code>@system</code>; старое имя <code>packages</code> ещё читается), <code>package.mask</code> (<code>-atom</code> или <code>!atom</code> снимает маску, унаследованную от родителя), <code>package.protect</code> и <code>make.defaults</code>. <code>emerge @system</code> устанавливает этот набор; каждая запись <code>package.profile</code> защищена от depclean так же, как world.</p>
+            <p><code>/etc/portage/make.profile</code> — симлинк на каталог профиля; деревья профилей лежат в <code>/var/db/portage/profiles</code>. Пакет <code>aura-emerge</code> поставляет многослойное дерево в стиле Gentoo: init-система → сессия → GPU-комбо, а выбор — один симлинк на лист. Цепочки <code>parent</code> (раскрываются рекурсивно; <code>parent</code> вида <code>repo:path</code> ищется в <code>/var/db/repos/&lt;repo&gt;/profiles/</code>) подтягивают общие слои:</p>
+            <pre class="blue"><code>1.0/
+├── layers/wm/...              # чистые WM: hyprland, niri, sway, river (композитор + порталы, без шелла)
+├── layers/shell/noctalia      # шелл noctalia v5 (пакет noctalia; noctalia-shell —
+│                             # устаревший пакет до v5; только для niri)
+├── layers/de/...              # полноценные DE: kde, gnome, xfce, lxqt, cosmic (не выбираются)
+├── layers/gpu/...             # общие GPU-комбинации (не выбираются)
+│     amd-nvidia-open, amd-amd, intel-nvidia, intel-amd
+├── &lt;init&gt;/base                # чистый tty-профиль
+├── &lt;init&gt;/server              # openssh, cronie, logrotate
+├── &lt;init&gt;/desktop             # графическая сессия (mesa, pipewire, sddm, NM);
+│                             # всё графическое — ниже неё
+├── &lt;init&gt;/desktop/wm/&lt;wm&gt;     # чистый WM-лист: hyprland, niri, sway, river;
+│                             # DM-обвязка per-init (greetd/sddm/gdm) лежит в листе
+├──   .../wm/niri/noctalia     # опциональная надстройка шелла noctalia поверх листа niri
+│                             # (noctalia целилась в niri, только niri)
+├── &lt;init&gt;/desktop/de/&lt;de&gt;     # полноценный DE-лист: kde, gnome, xfce, lxqt, cosmic
+├──   .../&lt;leaf&gt;/&lt;gpu&gt;         # опциональное GPU-комбо под любым сессийным листом (nvidia и т.д.);
+│                             # без него лист работает на открытых драйверах
+└── custom/base                # зона пользователя: seed-файлы — pacman backup=,
+                              # правки и скопированные профили переживают обновления</code></pre>
+            <p><strong>Сессийные листы</strong> — каждый каталог с файлами профиля — выбираемый профиль, даже если под ним есть подкаталоги. Цепочка линейная: <code>base → desktop → (wm/&lt;wm&gt; | de/&lt;de&gt;) → [noctalia] → [gpu]</code>; пространства WM и DE разделены, а noctalia — опциональный дополнительный уровень, а не префикс имени:</p>
+            <ul>
+              <li><code>desktop/wm/&lt;wm&gt;</code> = <code>desktop</code> + <code>layers/wm/&lt;wm&gt;</code> — чистый композитор, без шелла;</li>
+              <li><code>desktop/wm/niri/noctalia</code> = + <code>layers/shell/noctalia</code> — niri с шеллом поверх (опционально; noctalia поставляется только для niri);</li>
+              <li><code>desktop/de/&lt;de&gt;</code> = <code>desktop</code> + <code>layers/de/&lt;de&gt;</code> — полноценное DE.</li>
+            </ul>
+            <p><strong>Файлы каталога профиля:</strong></p>
+            <ul>
+              <li><code>packages</code> — строка <code>*</code> означает начальный набор <code>@system</code> (<code>package.profile</code> ещё читается как устаревший псевдоним);</li>
+              <li><code>package.mask</code> — init-стеки-соперники / варианты драйверов; <code>-atom</code> или <code>!atom</code> снимает маску, унаследованную от родителя;</li>
+              <li><code>package.protect</code> — нельзя удалять;</li>
+              <li><code>make.defaults</code> — <code>INIT=</code> (триггер переключения), <code>VIDEO_CARDS=</code>;</li>
+              <li><code>init.packages</code> — init-стек, который переносит план переключения;</li>
+              <li><code>services</code> — каноническая карта сервисов/сокетов для миграции init;</li>
+              <li><code>repos</code> — ожидаемые репо + <code>provision:</code>-пакеты ключей/миррорлистов.</li>
+            </ul>
+            <p>DM-обвязка — per-init и живёт в листе (<code>greetd-&lt;init&gt;</code>, <code>sddm-&lt;init&gt;</code>, <code>gdm-&lt;init&gt;</code>); сами WM/shell/DE-наборы — общие.</p>
+            <p>GPU-комбо задаёт <code>VIDEO_CARDS</code> и маскирует драйверы-соперники (например, проприетарные <code>nvidia</code>/<code>nvidia-dkms</code> на листьях <code>nvidia-open</code>) — берите его только под выделенный GPU; самому листу достаточно открытых драйверов.</p>
+            <p><code>emerge @system</code> устанавливает набор профиля; каждая запись <code>packages</code> защищена от depclean так же, как world, а <code>emerge -u @world</code> доставляет члены <code>@system</code>, которых в системе ещё нет.</p>
+            <p>Зона <code>custom/</code> — ваша: seed-файлы — записи <code>backup=()</code> (обновление пакета ложится как <code>.pacnew</code>), а добавленные вами файлы — <code>cp</code> любого другого профиля — не принадлежат ни одному пакету и никогда не перезаписываются.</p>
             <pre class="blue"><code>emerge --list-profiles                    # нумерованный список, текущий помечен *
 sudo emerge --set-profile 12              # по индексу или пути
+# напр. чистый openrc + river (без шелла, открытые драйверы):
+sudo emerge --set-profile 1.0/openrc/desktop/wm/river
+# openrc + niri + noctalia + amd/nvidia(open):
+sudo emerge --set-profile 1.0/openrc/desktop/wm/niri/noctalia/amd-nvidia-open
 # или отдельный пакет ae-eselect (см. страницу ae-eselect):
 sudo eselect profile set 3</code></pre>
-            <p>Профилями удобнее управлять через <a href="../ae-eselect/">ae-eselect</a> — отдельный пакет eselect для AE (<code>eselect profile list | show | set</code> плюс модули repository, world, cache и java). Пока он не установлен, встроенный shim реализует тот же модуль profile: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. Пока профиль не задан, <code>emerge --info</code> печатает <code>profile: none …</code>.</p>
+            <p>Профилями удобнее управлять через <a href="../ae-eselect/">ae-eselect</a> — отдельный пакет eselect для AE (<code>eselect profile list | show | set</code> плюс модули repository, world, cache и java). Пока он не установлен, встроенный shim реализует тот же модуль profile: <code>sudo ln -sf /usr/bin/emerge /usr/bin/eselect</code>. Пока профиль не задан, <code>emerge --info</code> печатает <code>profile: none …</code>, иначе показывает <code>INIT=</code> профиля (init-систему). Переключение между профилями с <em>разными</em> init-системами — это миграция: см. <a href="#profile-switch">смену init</a>.</p>
           </div>
         </section>
 
-        <div class="chapter">
-          <span class="lang-block" data-lang-block="en">Portage files</span><span class="lang-block" data-lang-block="ua" hidden>Файли Portage</span>
-<span class="lang-block" data-lang-block="ru" hidden>Файлы Portage</span>
-        </div>
+        <section id="profile-switch">
+          <h2>Init switching (profiles across init systems)</h2>
+          <div class="lang-block" data-lang-block="en">
+            <p>Every profile carries <code>INIT=</code> in <code>make.defaults</code>. Switching to a profile with a different init is more than a symlink swap: the old init stack has to leave <em>before</em> the new one is installed (<code>systemd-libs</code> vs <code>eudev</code>/<code>elogind</code> conflict), and services plus sockets must move across. AE builds a plan and asks <strong>once</strong> — declining (<code>[y/N]</code>, default <code>N</code>) leaves the system untouched.</p>
+            <p>Two data files in the profile drive the migration: <code>init.packages</code> (the init stack itself) and <code>services</code> — a canonical map, e.g. <code>cronie = cronie.service cronie.socket</code> in the systemd profile vs <code>cronie = cronie</code> in the script-init profiles; the <code>repos</code> file carries the repo layer (expected repos + keyring/mirrorlist provision). Enabled services are read from the filesystem per init (<code>/etc/systemd/system/*.wants</code>, <code>/etc/runlevels/*</code>, <code>/etc/runit/runsvdir/default</code>, <code>/etc/s6-rc/source/*/contents.d</code>, <code>/etc/dinit.d/boot.d</code>).</p>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">sudo emerge --set-profile 2</span>
+<span class="t-tag">&gt;&gt;&gt;</span> profile switch: 1.0/openrc/base -&gt; 1.0/systemd/base  (init: openrc -&gt; systemd)
+  1. uninstall old-init packages (3): openrc sysvinit eudev
+  2. install new-init packages (3): systemd systemd-libs systemd-sysvcompat
+  3. disable old services (2):
+     sshd &lt;- sshd
+     cronie &lt;- cronie
+  4. enable new services (2):
+     sshd -&gt; sshd.service
+     cronie -&gt; cronie.service cronie.socket
+  5. repos: unchanged (verify keys/mirrorlists are current)
+     repo provision packages: all present
+  6. repoint /etc/portage/make.profile at the new profile
+<span class="t-tag">&gt;&gt;&gt;</span> Proceed with the profile switch? [y/N] y
+<span class="t-tag">&gt;&gt;&gt;</span> switched to /var/db/portage/profiles/1.0/systemd/base (init: systemd)</code></pre>
+            <p>What the plan does, in order:</p>
+            <ul>
+              <li><strong>old stack out first</strong> — installed members of the old <code>init.packages</code> that the new profile does not keep are removed with a plain remove (frozen packages stay; plain remove refuses while something still depends on a member);</li>
+              <li><strong>world stays honest</strong> — removed old-init packages are dropped from world too, so the next <code>emerge -u @world</code> cannot reinstall them behind your back;</li>
+              <li><strong>new stack in</strong> — missing members of the new <code>init.packages</code> are installed as profile dependencies, never written to world;</li>
+              <li><strong>services and sockets migrate</strong> — for every canonical service that is currently enabled, the old units are disabled and the new units from the target profile's map are enabled (sockets are plain units in that map);</li>
+              <li><strong>nothing unknown is touched</strong> — services enabled on the system but absent from the map are listed for manual migration; <code>dbus</code>/<code>udev</code>/<code>elogind</code> plumbing is re-provided by the new stack and never counted as manual work;</li>
+              <li><strong>the repo layer is reported, not rewritten</strong> — rival init stacks often live in different repos, and keys + mirrorlists go with them. The <code>repos</code> file in each base profile lists the expected repos and <code>provision:</code> packages (<code>artix-keyring</code>, <code>artix-mirrorlist</code>). The plan shows which repos to enter/retire (<code>repos.conf</code>/<code>pacman.conf</code> stay yours) and installs missing provision packages best-effort — a failure (e.g. a blocker like <code>pacman-mirrorlist</code> vs <code>artix-mirrorlist</code>) is a warning, never an aborted switch;</li>
+              <li><strong>masks first</strong> — <code>make.profile</code> is repointed at the start, so the new profile's <code>package.mask</code> (rival init stacks) and protection apply during the operation.</li>
+            </ul>
+            <p>The rest of the new <code>@system</code> comes with the next <code>emerge -u @world</code>. <code>emerge --set-profile --pretend</code> shows the plan without touching anything; a same-<code>INIT=</code> switch stays a plain swap. <a href="../ae-eselect/">ae-eselect</a> detects the <code>INIT=</code> change and delegates to <code>emerge --set-profile</code> for the migration, keeping its fast local swap for everything else.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ua" hidden>
+            <p>Кожен профіль несе <code>INIT=</code> у <code>make.defaults</code>. Перемикання на профіль з іншою init-системою — більше, ніж заміна симлинка: старий init-стек має піти <em>до</em> встановлення нового (<code>systemd-libs</code> конфліктує з <code>eudev</code>/<code>elogind</code>), а сервіси та сокети мають переїхати. AE будує план і питає <strong>один раз</strong> — відмова (<code>[y/N]</code>, типово <code>N</code>) лишає систему недоторканою.</p>
+            <p>Міграцію ведуть два файли профілю: <code>init.packages</code> (сам init-стек) і <code>services</code> — канонічна карта, напр. <code>cronie = cronie.service cronie.socket</code> у профілі systemd проти <code>cronie = cronie</code> у профілях скриптових init; файл <code>repos</code> несе шар репо (очікувані репо + provision ключів/миррорлистів). Увімкнені сервіси читаються з файлової системи per-init (<code>/etc/systemd/system/*.wants</code>, <code>/etc/runlevels/*</code>, <code>/etc/runit/runsvdir/default</code>, <code>/etc/s6-rc/source/*/contents.d</code>, <code>/etc/dinit.d/boot.d</code>).</p>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">sudo emerge --set-profile 2</span>
+<span class="t-tag">&gt;&gt;&gt;</span> profile switch: 1.0/openrc/base -&gt; 1.0/systemd/base  (init: openrc -&gt; systemd)
+  1. uninstall old-init packages (3): openrc sysvinit eudev
+  2. install new-init packages (3): systemd systemd-libs systemd-sysvcompat
+  3. disable old services (2):
+     sshd &lt;- sshd
+     cronie &lt;- cronie
+  4. enable new services (2):
+     sshd -&gt; sshd.service
+     cronie -&gt; cronie.service cronie.socket
+  5. repos: unchanged (verify keys/mirrorlists are current)
+     repo provision packages: all present
+  6. repoint /etc/portage/make.profile at the new profile
+<span class="t-tag">&gt;&gt;&gt;</span> Proceed with the profile switch? [y/N] y
+<span class="t-tag">&gt;&gt;&gt;</span> switched to /var/db/portage/profiles/1.0/systemd/base (init: systemd)</code></pre>
+            <p>Що робить план, за порядком:</p>
+            <ul>
+              <li><strong>спочатку старий стек</strong> — встановлені члени старого <code>init.packages</code>, які новий профіль не тримає, видаляються звичайним remove (заморожені лишаються; звичайний remove відмовить, доки щось залежить від члена);</li>
+              <li><strong>world лишається чесним</strong> — видалені пакунки старої init прибираються і з world, щоб наступний <code>emerge -u @world</code> не повернув їх потихеньку;</li>
+              <li><strong>новий стек входить</strong> — відсутні члени нового <code>init.packages</code> встановлюються як залежності профілю, ніколи не записуються у world;</li>
+              <li><strong>сервіси та сокети мігрують</strong> — для кожного канонічного сервісу, який зараз увімкнений, старі юніти вимикаються, а нові з мапи цільового профілю вмикаються (сокети — звичайні юніти в цій мапі);</li>
+              <li><strong>невідоме не чіпається</strong> — сервіси, увімкнені в системі, але відсутні в мапі, виводяться для ручної міграції; обв'язку <code>dbus</code>/<code>udev</code>/<code>elogind</code> новий стек перепровіджає сам і вона не рахується за ручну роботу;</li>
+              <li><strong>шар репо — звіт, не перезапис</strong> — суперницькі init-стеки часто живуть у різних репо, а ключі та миррорлісти їдуть разом з ними. Файл <code>repos</code> у кожному base-профілі перелічує очікувані репо та <code>provision:</code>-пакунки (<code>artix-keyring</code>, <code>artix-mirrorlist</code>). План показує, які репо увести/вивести (<code>repos.conf</code>/<code>pacman.conf</code> залишаються вашими) і ставить відсутні provision-пакунки best-effort — невдача (напр. блокер <code>pacman-mirrorlist</code> проти <code>artix-mirrorlist</code>) — це warning, а не скасоване перемикання;</li>
+              <li><strong>спочатку маски</strong> — <code>make.profile</code> перепріорієнтовується на початку, тож <code>package.mask</code> нового профілю (суперницькі init-стеки) і захист діють упродовж усієї операції.</li>
+            </ul>
+            <p>Решту нового <code>@system</code> підтягне наступний <code>emerge -u @world</code>. <code>emerge --set-profile --pretend</code> показує план, нічого не чіпаючи; перемикання з тим самим <code>INIT=</code> лишається простою заміною симлинка. <a href="../ae-eselect/">ae-eselect</a> виявляє зміну <code>INIT=</code> і делегує міграцію в <code>emerge --set-profile</code>, лишаючи швидкий локальний swap для решти випадків.</p>
+          </div>
+          <div class="lang-block" data-lang-block="ru" hidden>
+            <p>Каждый профиль несёт <code>INIT=</code> в <code>make.defaults</code>. Переключение на профиль с другой init-системой — больше, чем замена симлинка: старый init-стек должен уйти <em>до</em> установки нового (<code>systemd-libs</code> конфликтует с <code>eudev</code>/<code>elogind</code>), а сервисы и сокеты должны переехать. AE строит план и спрашивает <strong>один раз</strong> — отказ (<code>[y/N]</code>, по умолчанию <code>N</code>) оставляет систему нетронутой.</p>
+            <p>Миграцию ведут два файла профиля: <code>init.packages</code> (сам init-стек) и <code>services</code> — каноническая карта, напр. <code>cronie = cronie.service cronie.socket</code> в профиле systemd против <code>cronie = cronie</code> в профилях скриптовых init; файл <code>repos</code> несёт слой репо (ожидаемые репо + provision ключей/миррорлистов). Включённые сервисы читаются из файловой системы per-init (<code>/etc/systemd/system/*.wants</code>, <code>/etc/runlevels/*</code>, <code>/etc/runit/runsvdir/default</code>, <code>/etc/s6-rc/source/*/contents.d</code>, <code>/etc/dinit.d/boot.d</code>).</p>
+            <pre class="term term-blue"><code><span class="t-ps">$</span> <span class="t-cmd">sudo emerge --set-profile 2</span>
+<span class="t-tag">&gt;&gt;&gt;</span> profile switch: 1.0/openrc/base -&gt; 1.0/systemd/base  (init: openrc -&gt; systemd)
+  1. uninstall old-init packages (3): openrc sysvinit eudev
+  2. install new-init packages (3): systemd systemd-libs systemd-sysvcompat
+  3. disable old services (2):
+     sshd &lt;- sshd
+     cronie &lt;- cronie
+  4. enable new services (2):
+     sshd -&gt; sshd.service
+     cronie -&gt; cronie.service cronie.socket
+  5. repos: unchanged (verify keys/mirrorlists are current)
+     repo provision packages: all present
+  6. repoint /etc/portage/make.profile at the new profile
+<span class="t-tag">&gt;&gt;&gt;</span> Proceed with the profile switch? [y/N] y
+<span class="t-tag">&gt;&gt;&gt;</span> switched to /var/db/portage/profiles/1.0/systemd/base (init: systemd)</code></pre>
+            <p>Что делает план, по порядку:</p>
+            <ul>
+              <li><strong>сначала старый стек</strong> — установленные члены старого <code>init.packages</code>, которые новый профиль не держит, удаляются обычным remove (замороженные остаются; обычный remove откажет, пока от члена что-то зависит);</li>
+              <li><strong>world остаётся честным</strong> — удалённые пакеты старой init убираются и из world, чтобы следующий <code>emerge -u @world</code> не вернул их потихоньку;</li>
+              <li><strong>новый стек входит</strong> — отсутствующие члены нового <code>init.packages</code> устанавливаются как зависимости профиля, в world никогда не записываются;</li>
+              <li><strong>сервисы и сокеты мигрируют</strong> — для каждого канонического сервиса, который сейчас включён, старые юниты выключаются, а новые из карты целевого профиля включаются (сокеты — обычные юниты в этой карте);</li>
+              <li><strong>неизвестное не трогается</strong> — сервисы, включённые в системе, но отсутствующие в карте, выводятся для ручной миграции; обвязку <code>dbus</code>/<code>udev</code>/<code>elogind</code> новый стек перепредоставляет сам, и она не считается ручной работой;</li>
+              <li><strong>слой репо — отчёт, не перезапись</strong> — init-стеки-соперники часто живут в разных репо, а ключи и миррорлисты едут вместе с ними. Файл <code>repos</code> в каждом base-профиле перечисляет ожидаемые репо и <code>provision:</code>-пакеты (<code>artix-keyring</code>, <code>artix-mirrorlist</code>). План показывает, какие репо ввести/вывести (<code>repos.conf</code>/<code>pacman.conf</code> остаются вашими) и ставит недостающие provision-пакеты best-effort — неудача (например, блокер <code>pacman-mirrorlist</code> против <code>artix-mirrorlist</code>) — это warning, а не отменённое переключение;</li>
+              <li><strong>сначала маски</strong> — <code>make.profile</code> переприорентируется в начале, поэтому <code>package.mask</code> нового профиля (init-стеки-соперники) и защита действуют всю операцию.</li>
+            </ul>
+            <p>Остальное нового <code>@system</code> подтянет следующий <code>emerge -u @world</code>. <code>emerge --set-profile --pretend</code> показывает план, ничего не трогая; переключение с тем же <code>INIT=</code> остаётся простой заменой симлинка. <a href="../ae-eselect/">ae-eselect</a> обнаруживает смену <code>INIT=</code> и делегирует миграцию в <code>emerge --set-profile</code>, оставляя быстрый локальный swap для остальных случаев.</p>
+          </div>
+        </section>
 
         <section id="world">
           <h2 data-i18n="section_world">World &amp; sets</h2>
@@ -822,6 +1075,7 @@ extra/linux-firmware     # never unmerge
 # /etc/portage/package.freeze
 aur/*-git
 nvidia-open-dkms</code></pre>
+            <p>For a one-time upgrade there is the <code>UNFREEZE</code> variable — the same idea as <a href="#unmask">UNMASK</a> for <code>package.mask</code>: <code>UNFREEZE="nvidia-open-dkms" emerge -u nvidia-open-dkms</code> lifts the freeze for those atoms for this run only, nothing is written to disk. The released packages are reported: <code>one-time UNFREEZE lifts the freeze for: …</code>.</p>
             <p>Held-back packages are reported once per run: <code>&gt;&gt;&gt; holding back 1 package(s) …</code>. Members of the profile's <a href="#profiles"><code>@system</code></a> are protected from depclean in the same way.</p>
           </div>
           <div class="lang-block" data-lang-block="ua" hidden>
@@ -837,6 +1091,7 @@ extra/linux-firmware     # never unmerge
 # /etc/portage/package.freeze
 aur/*-git
 nvidia-open-dkms</code></pre>
+            <p>Для разового оновлення є змінна <code>UNFREEZE</code> — та сама ідея, що й <a href="#unmask">UNMASK</a> для <code>package.mask</code>: <code>UNFREEZE="nvidia-open-dkms" emerge -u nvidia-open-dkms</code> знімає заморозку для цих атомів лише на цей запуск, на диск нічого не пишеться. Звільнені пакунки повідомляються: <code>one-time UNFREEZE lifts the freeze for: …</code>.</p>
             <p>Про утримані пакунки повідомляється раз за запуск: <code>&gt;&gt;&gt; holding back 1 package(s) …</code>. Члени <a href="#profiles"><code>@system</code></a> профілю захищені від depclean так само.</p>
           </div>
           <div class="lang-block" data-lang-block="ru" hidden>
@@ -852,14 +1107,10 @@ extra/linux-firmware     # never unmerge
 # /etc/portage/package.freeze
 aur/*-git
 nvidia-open-dkms</code></pre>
+            <p>Для разового обновления есть переменная <code>UNFREEZE</code> — та же идея, что и <a href="#unmask">UNMASK</a> для <code>package.mask</code>: <code>UNFREEZE="nvidia-open-dkms" emerge -u nvidia-open-dkms</code> снимает заморозку для этих атомов только на этот запуск, на диск ничего не пишется. Освобождённые пакеты сообщаются: <code>one-time UNFREEZE lifts the freeze for: …</code>.</p>
             <p>Об удержанных пакетах сообщается один раз за запуск: <code>&gt;&gt;&gt; holding back 1 package(s) …</code>. Члены <a href="#profiles"><code>@system</code></a> профиля защищены от depclean так же.</p>
           </div>
         </section>
-
-        <div class="chapter">
-          <span class="lang-block" data-lang-block="en">Daily use</span><span class="lang-block" data-lang-block="ua" hidden>Щоденне використання</span>
-<span class="lang-block" data-lang-block="ru" hidden>Повседневная работа</span>
-        </div>
 
         <section id="usage">
           <h2 class="sec-blue" data-i18n="section_usage">Usage highlights</h2>
@@ -1974,11 +2225,6 @@ sudo install -Dm644 misc/_eselect /usr/share/zsh/site-functions/_eselect</code><
           </div>
         </section>
 
-        <div class="chapter">
-          <span class="lang-block" data-lang-block="en">Build & sources</span><span class="lang-block" data-lang-block="ua" hidden>Збірка й джерела</span>
-<span class="lang-block" data-lang-block="ru" hidden>Сборка и источники</span>
-        </div>
-
         <section id="fetchonly">
           <h2>Build without installing: -B / -f / -O</h2>
           <div class="lang-block" data-lang-block="en">
@@ -2291,11 +2537,6 @@ Server = file:///var/lib/aura-emerge/repos/ae-local</code></pre>
           </div>
         </section>
 
-        <div class="chapter">
-          <span class="lang-block" data-lang-block="en">Maintenance</span><span class="lang-block" data-lang-block="ua" hidden>Обслуговування</span>
-<span class="lang-block" data-lang-block="ru" hidden>Обслуживание</span>
-        </div>
-
         <section id="devel">
           <h2>Devel upstream check</h2>
           <div class="lang-block" data-lang-block="en">
@@ -2417,11 +2658,6 @@ emerge --revdep-rebuild -p</code></pre>
             </div>
           </div>
         </section>
-
-        <div class="chapter">
-          <span class="lang-block" data-lang-block="en">Security</span><span class="lang-block" data-lang-block="ua" hidden>Безпека</span>
-<span class="lang-block" data-lang-block="ru" hidden>Безопасность</span>
-        </div>
 
         <section id="privileges">
           <h2>Privileges: the root helper</h2>

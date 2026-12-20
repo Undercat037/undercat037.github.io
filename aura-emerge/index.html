@@ -242,23 +242,23 @@
             </article>
             <article class="feature-card red">
               <span class="tag tag-red">Portage parity</span>
-              <h3 class="lang-block" data-lang-block="en">Profiles, hooks, AE Force</h3>
-              <h3 class="lang-block" data-lang-block="ua" hidden>Профілі, хуки, AE Force</h3>
-<h3 class="lang-block" data-lang-block="ru" hidden>Профили, хуки, AE Force</h3>
+              <h3 class="lang-block" data-lang-block="en">Profiles, init switching, AE Force</h3>
+              <h3 class="lang-block" data-lang-block="ua" hidden>Профілі, зміна init, AE Force</h3>
+<h3 class="lang-block" data-lang-block="ru" hidden>Профили, смена init, AE Force</h3>
               <p class="lang-block" data-lang-block="en">
-                <code>make.profile</code> + <code>@system</code>, the separate <a href="../ae-eselect/">ae-eselect</a> package,
-                real libalpm hooks (DKMS, initramfs, …), Portage-style <code>!!!</code> warnings on
-                <code>-C</code>/<code>-c</code>, and <code>.aenew</code>-style handling of conflicting files.
+                A shipped profile tree (<code>1.0/&lt;init&gt;/{base,desktop}</code>) and <code>--set-profile</code> that migrates
+                init systems: old stack out, new in, services and sockets moved. Plus real libalpm hooks (DKMS, initramfs, …),
+                Portage-style <code>!!!</code> warnings, and <code>.aenew</code>-style conflict handling.
               </p>
               <p class="lang-block" data-lang-block="ua" hidden>
-                <code>make.profile</code> + <code>@system</code>, окремий пакунок <a href="../ae-eselect/">ae-eselect</a>,
-                справжні хуки libalpm (DKMS, initramfs, …), попередження в стилі Portage на
-                <code>-C</code>/<code>-c</code> і обробка конфліктних файлів у стилі <code>.aenew</code>.
+                Дерево профілів у комплекті (<code>1.0/&lt;init&gt;/{base,desktop}</code>) і <code>--set-profile</code>, що мігрує
+                init-системи: старий стек геть, новий всередину, сервіси та сокети переїжджають. Плюс справжні хуки libalpm (DKMS,
+                initramfs, …), попередження в стилі Portage і обробка конфліктів у стилі <code>.aenew</code>.
               </p>
 <p class="lang-block" data-lang-block="ru" hidden>
-                <code>make.profile</code> + <code>@system</code>, отдельный пакет <a href="../ae-eselect/">ae-eselect</a>,
-                настоящие хуки libalpm (DKMS, initramfs, …), предупреждения в стиле Portage на
-                <code>-C</code>/<code>-c</code> и обработка конфликтующих файлов в стиле <code>.aenew</code>.
+                Дерево профилей в комплекте (<code>1.0/&lt;init&gt;/{base,desktop}</code>) и <code>--set-profile</code>, который мигрирует
+                init-системы: старый стек долой, новый внутрь, сервисы и сокеты переезжают. Плюс настоящие хуки libalpm (DKMS,
+                initramfs, …), предупреждения в стиле Portage и обработка конфликтов в стиле <code>.aenew</code>.
               </p>
             </article>
             <article class="feature-card blue">
